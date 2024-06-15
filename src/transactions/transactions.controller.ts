@@ -6,11 +6,14 @@ import {
   Delete,
   Param,
   Body,
+  UseGuards,
 } from '@nestjs/common';
 import { TransactionsService } from './transactions.service';
 import { Transaction } from '../models/transaction.model';
+import { FirebaseAuthGuard } from 'src/auth/firebase-auth.guard';
 
 @Controller('transactions')
+@UseGuards(FirebaseAuthGuard)
 export class TransactionsController {
   constructor(private readonly TransactionsService: TransactionsService) {}
 

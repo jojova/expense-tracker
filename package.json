@@ -26,6 +26,7 @@
     "@vendia/serverless-express": "^4.12.6",
     "aws-lambda": "^1.0.7",
     "dotenv": "^16.4.1",
+    "firebase-admin": "^12.1.1",
     "reflect-metadata": "^0.1.13",
     "rxjs": "^7.8.1"
   },
