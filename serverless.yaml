@@ -8,10 +8,14 @@ plugins:
 provider:
   name: aws
   runtime: nodejs18.x
+  region: ${env:AWS_REGION_VAR}
   environment:
     AWS_REGION_VAR: ${env:AWS_REGION_VAR}
     AWS_ACCESS_KEY_ID_VAR: ${env:AWS_ACCESS_KEY_ID_VAR}
     AWS_SECRET_ACCESS_KEY_VAR: ${env:AWS_SECRET_ACCESS_KEY_VAR}
+    FIREBASE_PROJECT_ID: ${env:FIREBASE_PROJECT_ID}
+    FIREBASE_CLIENT_EMAIL: ${env:FIREBASE_CLIENT_EMAIL}
+    FIREBASE_PRIVATE_KEY: ${env:FIREBASE_PRIVATE_KEY}
 
 functions:
   main:
