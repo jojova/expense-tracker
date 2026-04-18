@@ -26,7 +26,7 @@ export class TransactionsController {
   async getTransactionById(
     @Param('id') id: string,
   ): Promise<Transaction | null> {
-    const entityType = 'transactions'; // Set the default entityType here
+    const entityType = 'transactions';
     return this.TransactionsService.getTransactionById(id, entityType);
   }
 
@@ -34,9 +34,10 @@ export class TransactionsController {
   async createTransaction(
     @Body() transaction: Transaction,
   ): Promise<Transaction> {
-    // Ensure that the entityType is set to 'transactions'
     transaction.entityType = 'transactions';
-    return this.TransactionsService.createTransaction(transaction);
+    const result =
+      await this.TransactionsService.createTransaction(transaction);
+    return result;
   }
 
   @Put(':id')
@@ -44,12 +45,15 @@ export class TransactionsController {
     @Param('id') id: string,
     @Body() transaction: Transaction,
   ): Promise<Transaction | null> {
-    return this.TransactionsService.updateTransaction(id, transaction);
+    const result = await this.TransactionsService.updateTransaction(
+      id,
+      transaction,
+    );
+    return result;
   }
 
   @Delete(':id')
   async deleteTransaction(@Param('id') id: string): Promise<string> {
-    const result = await this.TransactionsService.deleteTransaction(id);
-    return result; // Return the success message or "Transaction not found."
+    return this.TransactionsService.deleteTransaction(id);
   }
 }

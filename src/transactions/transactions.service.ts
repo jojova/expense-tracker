@@ -1,16 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Transaction } from '../models/transaction.model';
 import { v4 as uuidv4 } from 'uuid';
-import { DocumentClient } from 'aws-sdk/clients/dynamodb'; // Import DynamoDB DocumentClient
+import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import { Inject } from '@nestjs/common';
 
 @Injectable()
 export class TransactionsService {
+  private readonly logger = new Logger(TransactionsService.name);
+
   constructor(@Inject('DynamoDB') private readonly dynamoDB: DocumentClient) {}
 
   async getAllTransactions(): Promise<Transaction[]> {
     const params = {
-      TableName: 'expense-tracker-multimodel-table', // Replace with your actual table name
+      TableName: 'expense-tracker-multimodel-table',
       FilterExpression: 'entityType = :entityType',
       ExpressionAttributeValues: {
         ':entityType': 'transactions',
@@ -21,7 +23,7 @@ export class TransactionsService {
       const result = await this.dynamoDB.scan(params).promise();
       return result.Items as Transaction[];
     } catch (error) {
-      console.error('Error getting all transactions:', error);
+      this.logger.error('Error getting all transactions:', error);
       throw new Error('Unable to retrieve transactions');
     }
   }
@@ -31,18 +33,15 @@ export class TransactionsService {
     entityType: string = 'transactions',
   ): Promise<Transaction | null> {
     const params = {
-      TableName: 'expense-tracker-multimodel-table', // Replace with your actual table name
-      Key: {
-        ID: id,
-        entityType: entityType, // Set entityType to the provided or default value
-      },
+      TableName: 'expense-tracker-multimodel-table',
+      Key: { ID: id, entityType },
     };
 
     try {
       const result = await this.dynamoDB.get(params).promise();
       return result.Item as Transaction | null;
     } catch (error) {
-      console.error('Error getting transaction by ID:', error);
+      this.logger.error(`Error getting transaction by ID ${id}:`, error);
       throw new Error('Unable to retrieve transaction');
     }
   }
@@ -50,22 +49,23 @@ export class TransactionsService {
   async createTransaction(transaction: Transaction): Promise<Transaction> {
     const generatedTransaction: Transaction = {
       ...transaction,
-      ID: uuidv4(), // Generate ID using uuidv4()
+      ID: uuidv4(),
+      entityType: 'transactions',
     };
 
-    // Set the entityType property to 'transactions'
-    generatedTransaction.entityType = 'transactions';
-
     const params = {
-      TableName: 'expense-tracker-multimodel-table', // Replace with your actual table name
+      TableName: 'expense-tracker-multimodel-table',
       Item: generatedTransaction,
     };
 
     try {
       await this.dynamoDB.put(params).promise();
+      this.logger.log(
+        `[createTransaction] Successfully written to DynamoDB with ID: ${generatedTransaction.ID}`,
+      );
       return generatedTransaction;
     } catch (error) {
-      console.error('Error creating transaction:', error);
+      this.logger.error('[createTransaction] DynamoDB put failed:', error);
       throw new Error('Unable to create transaction');
     }
   }
@@ -75,53 +75,56 @@ export class TransactionsService {
     newTransaction: Transaction,
   ): Promise<Transaction | null> {
     const params = {
-      TableName: 'expense-tracker-multimodel-table', // Replace with your actual table name
+      TableName: 'expense-tracker-multimodel-table',
       Item: {
-        transactionID: id,
-        ...newTransaction, // This will entirely replace the existing item with the new object
+        ID: id,
+        entityType: 'transactions',
+        ...newTransaction,
       },
     };
 
     try {
       await this.dynamoDB.put(params).promise();
-      return newTransaction; // Return the new object
+      this.logger.log(
+        `[updateTransaction] Successfully updated transaction ID: ${id}`,
+      );
+      return params.Item as Transaction;
     } catch (error) {
-      console.error('Error replacing transaction:', error);
+      this.logger.error(
+        `[updateTransaction] DynamoDB put failed for ID ${id}:`,
+        error,
+      );
       throw new Error('Unable to replace transaction');
     }
   }
 
   async deleteTransaction(id: string): Promise<string> {
     const checkParams = {
-      TableName: 'expense-tracker-multimodel-table', // Replace with your actual table name
-      Key: {
-        ID: id,
-        entityType: 'transactions', // Specify the entityType as 'transactions'
-      },
+      TableName: 'expense-tracker-multimodel-table',
+      Key: { ID: id, entityType: 'transactions' },
     };
 
     try {
       const checkResult = await this.dynamoDB.get(checkParams).promise();
-
       if (!checkResult.Item) {
-        // The transaction does not exist
+        this.logger.warn(
+          `[deleteTransaction] Transaction not found for ID: ${id}`,
+        );
         return 'Transaction not found.';
       }
 
       const deleteParams = {
-        TableName: 'expense-tracker-multimodel-table', // Replace with your actual table name
-        Key: {
-          ID: id,
-          entityType: 'transactions', // Specify the entityType as 'transactions'
-        },
+        TableName: 'expense-tracker-multimodel-table',
+        Key: { ID: id, entityType: 'transactions' },
       };
 
       await this.dynamoDB.delete(deleteParams).promise();
-
-      // Transaction was deleted successfully
+      this.logger.log(
+        `[deleteTransaction] Successfully deleted transaction ID: ${id}`,
+      );
       return 'Transaction deleted successfully!';
     } catch (error) {
-      console.error('Error deleting transaction:', error);
+      this.logger.error(`[deleteTransaction] Failed for ID ${id}:`, error);
       throw new Error('Unable to delete transaction');
     }
   }
