@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+@theme {
+  --color-primaryColor: #070f2b;
+  --color-secondaryColor: #1b1a55;
+  --color-accentColor: #535c91;
+  --color-tertiaryColor: #9290c3;
+  --color-quaternaryColor: #7a98c4;
+  --color-incomeGreen: #328730;
+  --color-expenseRed: #ff0000;
+  --color-investmentGold: #bf9b30;
+
+  --font-Jost: "Jost", sans-serif;
+}
