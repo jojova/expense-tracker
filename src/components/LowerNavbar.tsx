@@ -22,7 +22,7 @@ const LowerNavbar = () => {
             navigate("/");
             setSelectedTab("/");
           }}
-          className={`flex flex-col items-center gap-0.5 rounded-xl px-5 py-2 transition-colors ${
+          className={`flex cursor-pointer flex-col items-center gap-0.5 rounded-xl px-5 py-2 transition-colors ${
             selectedTab === "/"
               ? "text-accent"
               : "text-muted-fg hover:text-foreground"
@@ -42,7 +42,7 @@ const LowerNavbar = () => {
               setSelectedTab("/add-transaction");
             }
           }}
-          className="relative -mt-7 flex h-14 w-14 items-center justify-center rounded-full transition-transform duration-150 active:scale-90"
+          className="relative -mt-7 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 active:scale-90"
           style={{
             background: "linear-gradient(145deg, #818cf8 0%, #6366f1 45%, #7c3aed 100%)",
             boxShadow: isAdd
@@ -64,7 +64,7 @@ const LowerNavbar = () => {
             navigate("/analysis");
             setSelectedTab("/analysis");
           }}
-          className={`flex flex-col items-center gap-0.5 rounded-xl px-5 py-2 transition-colors ${
+          className={`flex cursor-pointer flex-col items-center gap-0.5 rounded-xl px-5 py-2 transition-colors ${
             selectedTab === "/analysis"
               ? "text-accent"
               : "text-muted-fg hover:text-foreground"

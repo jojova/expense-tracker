@@ -104,7 +104,7 @@ const UpperNavbar = ({ isDark, onToggleDark }: UpperNavbarProps) => {
         {/* Logo */}
         <button
           onClick={() => navigate("/")}
-          className="flex h-9 w-9 items-center justify-center rounded-lg transition-opacity hover:opacity-70"
+          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition-opacity hover:opacity-70"
         >
           <img
             src={cashLogo}
@@ -120,7 +120,7 @@ const UpperNavbar = ({ isDark, onToggleDark }: UpperNavbarProps) => {
               e.stopPropagation();
               decrementMonthAndYear();
             }}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
           >
             <FaChevronLeft className="text-xs" />
           </button>
@@ -146,7 +146,7 @@ const UpperNavbar = ({ isDark, onToggleDark }: UpperNavbarProps) => {
               e.stopPropagation();
               incrementMonthAndYear();
             }}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
           >
             <FaChevronRight className="text-xs" />
           </button>
@@ -156,7 +156,7 @@ const UpperNavbar = ({ isDark, onToggleDark }: UpperNavbarProps) => {
         <div className="flex items-center gap-1">
           <button
             onClick={onToggleDark}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
             title={isDark ? "Switch to light mode" : "Switch to dark mode"}
           >
             {isDark ? (
@@ -167,7 +167,7 @@ const UpperNavbar = ({ isDark, onToggleDark }: UpperNavbarProps) => {
           </button>
           <button
             onClick={handleLogout}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
             title="Logout"
           >
             <FaSignOutAlt className="text-sm" />

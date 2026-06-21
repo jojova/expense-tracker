@@ -23,7 +23,7 @@ const CategoryCard = ({
 
   return (
     <button
-      className={`flex flex-col items-center justify-center gap-1 rounded-xl border-2 p-2 transition-all ${
+      className={`flex flex-col cursor-pointer items-center justify-center gap-1 rounded-xl border-2 p-2 transition-all ${
         isSelected
           ? "border-accent bg-accent-muted"
           : "border-transparent bg-muted hover:bg-border"

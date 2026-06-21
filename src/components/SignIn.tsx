@@ -38,7 +38,7 @@ const SignIn: React.FC = () => {
           </p>
           <button
             onClick={logGoogleUser}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
+            className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0">
               <path

@@ -84,7 +84,7 @@ const FilterBar = ({ filters, onChange }: FilterBarProps) => {
           />
           {filters.query && (
             <button onClick={() => set({ query: "" })}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-fg hover:text-foreground transition-colors">
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-muted-fg hover:text-foreground transition-colors">
               <FaTimes className="h-2.5 w-2.5" />
             </button>
           )}
@@ -110,7 +110,7 @@ const FilterBar = ({ filters, onChange }: FilterBarProps) => {
         {hasActive && (
           <button
             onClick={() => { onChange(defaultFilters); setOpen(false); }}
-            className="shrink-0 text-[11px] font-medium text-muted-fg hover:text-expense transition-colors"
+            className="shrink-0 cursor-pointer text-[11px] font-medium text-muted-fg hover:text-expense transition-colors"
           >
             Reset
           </button>

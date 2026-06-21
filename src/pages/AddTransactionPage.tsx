@@ -53,7 +53,18 @@ const AddTransactionPage = () => {
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = event.target;
+    if (name === "amount" && value !== "" && !/^\d*\.?\d{0,2}$/.test(value)) return;
+    if (name === "description" && value.length > 200) return;
     setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const validateAndSubmit = () => {
+    const amt = parseFloat(formData.amount);
+    if (!formData.amount || isNaN(amt) || amt <= 0) {
+      toast.error("Enter a valid amount");
+      return;
+    }
+    addTransactionMutation.mutate(formData);
   };
 
   const handleFieldChange = (fieldName: string, value: string) => {
@@ -99,7 +110,11 @@ const AddTransactionPage = () => {
 
   useEffect(() => {
     const handler = () => {
-      if (!formDataRef.current.amount) return;
+      const amt = parseFloat(formDataRef.current.amount);
+      if (!formDataRef.current.amount || isNaN(amt) || amt <= 0) {
+        toast.error("Enter a valid amount");
+        return;
+      }
       mutationRef.current.mutate(formDataRef.current);
     };
     window.addEventListener("fab-submit-transaction", handler);
@@ -121,13 +136,13 @@ const AddTransactionPage = () => {
             <button
               title="Reset form"
               onClick={() => setFormData(defaultData)}
-              className="rounded-lg p-2 text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
+              className="cursor-pointer rounded-lg p-2 text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
             >
               <FaUndoAlt className="h-3.5 w-3.5" />
             </button>
             <button
               onClick={() => navigate("/")}
-              className="rounded-lg p-2 text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
+              className="cursor-pointer rounded-lg p-2 text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
             >
               <IoClose className="h-4 w-4" />
             </button>
@@ -155,7 +170,7 @@ const AddTransactionPage = () => {
             <div className="flex gap-2">
               <button
                 onClick={() => handleFieldChange("type", "Expense")}
-                className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-colors ${
+                className={`flex-1 cursor-pointer rounded-xl py-2.5 text-sm font-semibold transition-colors ${
                   formData.type === "Expense"
                     ? "bg-expense text-white"
                     : "bg-muted text-muted-fg hover:bg-border"
@@ -165,7 +180,7 @@ const AddTransactionPage = () => {
               </button>
               <button
                 onClick={() => handleFieldChange("type", "Income")}
-                className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-colors ${
+                className={`flex-1 cursor-pointer rounded-xl py-2.5 text-sm font-semibold transition-colors ${
                   formData.type === "Income"
                     ? "bg-income text-white"
                     : "bg-muted text-muted-fg hover:bg-border"
@@ -204,7 +219,7 @@ const AddTransactionPage = () => {
                 <button
                   key={mode}
                   onClick={() => handleFieldChange("mode", mode)}
-                  className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-colors ${
+                  className={`flex-1 cursor-pointer rounded-xl py-2.5 text-sm font-semibold transition-colors ${
                     formData.mode === mode
                       ? "bg-accent text-white"
                       : "bg-muted text-muted-fg hover:bg-border"
@@ -220,7 +235,7 @@ const AddTransactionPage = () => {
           <div className="overflow-hidden rounded-xl border border-border bg-surface">
             <button
               onClick={() => setDetailsOpen((v) => !v)}
-              className="flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-muted"
+              className="flex w-full cursor-pointer items-center justify-between px-4 py-3 text-left transition-colors hover:bg-muted"
             >
               <span className="text-xs font-semibold text-muted-fg">
                 Details
@@ -311,9 +326,9 @@ const AddTransactionPage = () => {
 
           {/* Submit */}
           <button
-            onClick={() => addTransactionMutation.mutate(formData)}
+            onClick={validateAndSubmit}
             disabled={addTransactionMutation.isPending || !formData.amount}
-            className="w-full rounded-xl bg-accent py-3 text-sm font-semibold text-white shadow-sm transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full cursor-pointer rounded-xl bg-accent py-3 text-sm font-semibold text-white shadow-sm transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
           >
             {addTransactionMutation.isPending ? "Adding…" : "Add Transaction"}
           </button>

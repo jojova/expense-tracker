@@ -43,7 +43,7 @@ const DayTransactionsCard = ({
     <div className="mx-4">
       {/* Date header */}
       <button
-        className="flex w-full items-center justify-between py-2"
+        className="flex w-full cursor-pointer items-center justify-between py-2"
         onClick={() => setIsExpanded((prev) => !prev)}
       >
         <div className="flex items-center gap-2">

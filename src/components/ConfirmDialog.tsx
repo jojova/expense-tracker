@@ -55,13 +55,13 @@ const ConfirmDialog = ({
         <div className="mt-5 flex gap-3">
           <button
             onClick={onCancel}
-            className="flex-1 rounded-xl border border-border bg-muted py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-border"
+            className="flex-1 cursor-pointer rounded-xl border border-border bg-muted py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-border"
           >
             {cancelLabel}
           </button>
           <button
             onClick={onConfirm}
-            className={`flex-1 rounded-xl py-2.5 text-sm font-semibold text-white transition-colors ${
+            className={`flex-1 cursor-pointer rounded-xl py-2.5 text-sm font-semibold text-white transition-colors ${
               destructive
                 ? "bg-expense hover:bg-expense/90"
                 : "bg-accent hover:bg-accent/90"

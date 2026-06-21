@@ -106,14 +106,14 @@ const TransactionCard = (props: Transaction) => {
             })
           }
           disabled={deleteTransactionMutation.isPending}
-          className="rounded-lg p-1.5 text-muted-fg transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
+          className="cursor-pointer rounded-lg p-1.5 text-muted-fg transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
         >
           <FaPen className="h-3 w-3" />
         </button>
         <button
           onClick={handleDelete}
           disabled={deleteTransactionMutation.isPending}
-          className="rounded-lg p-1.5 text-muted-fg transition-colors hover:bg-expense-muted hover:text-expense disabled:opacity-40"
+          className="cursor-pointer rounded-lg p-1.5 text-muted-fg transition-colors hover:bg-expense-muted hover:text-expense disabled:opacity-40"
         >
           <FaTrashAlt className="h-3 w-3" />
         </button>
