@@ -1,5 +1,4 @@
 import { useState } from "react";
-import CategoryTotalCard from "../components/CategoryTotalCard";
 import { Transaction } from "../types/transaction";
 import { useAtom } from "jotai";
 import { latestMonthAndYearAtom } from "../atoms/latestMonthAndYearAtom";
@@ -7,6 +6,36 @@ import LineGraph from "../components/LineGraph";
 import { useQuery } from "@tanstack/react-query";
 import { getAllTransactions } from "../service/transactionServices";
 import { useAuth } from "../context/AuthContext";
+
+const imageModules = import.meta.glob("../assets/*.png", {
+  eager: true,
+  import: "default",
+});
+
+const getImage = (category: string): string => {
+  const key = `../assets/${category.toLowerCase().replace(/\s+/g, "-")}.png`;
+  return (imageModules[key] as string) ?? "";
+};
+
+const colorPalette = [
+  "#6366f1", // indigo
+  "#f59e0b", // amber
+  "#10b981", // emerald
+  "#ef4444", // red
+  "#8b5cf6", // violet
+  "#0ea5e9", // sky
+  "#f97316", // orange
+];
+
+const expenseCategories = [
+  "Food",
+  "Shopping",
+  "Petrol",
+  "Travel",
+  "Phone",
+  "Rent",
+  "Miscellaneous",
+];
 
 const AnalysisPage = () => {
   const { idToken } = useAuth();
@@ -29,16 +58,6 @@ const AnalysisPage = () => {
     );
   };
 
-  const categories = [
-    "Food",
-    "Shopping",
-    "Petrol",
-    "Travel",
-    "Phone",
-    "Rent",
-    "Miscellaneous",
-  ];
-
   const getCategoryTotal = (category: string) =>
     transactions
       .filter(
@@ -49,92 +68,112 @@ const AnalysisPage = () => {
       )
       .reduce((sum, t) => sum + Number(t.amount), 0);
 
-  const sortedCategories = [...categories].sort(
+  const sortedCategories = [...expenseCategories].sort(
     (a, b) => getCategoryTotal(b) - getCategoryTotal(a),
   );
 
-  const colorPalette = [
-    "#FF6B6B", // coral red
-    "#4ECDC4", // teal
-    "#FFE66D", // yellow
-    "#A8E6CF", // mint green
-    "#C77DFF", // purple
-    "#FF9F43", // orange
-    "#74B9FF", // sky blue
-  ];
+  const totalExpense = sortedCategories.reduce(
+    (sum, cat) => sum + getCategoryTotal(cat),
+    0,
+  );
 
   return (
-    <div className="bg-primaryColor flex h-full w-screen flex-col overflow-hidden">
-      {/* Category cards */}
-      <div className="w-full shrink-0 px-4 py-3">
-        {/* Mobile: 3-row grid (3+3+1), container shows 2 rows, scrollable for 3rd */}
-        <div
-          className="bg-tertiaryColor overflow-y-auto rounded-lg p-3 lg:hidden"
-          style={{
-            scrollbarWidth: "thin",
-            scrollbarColor: "#535C91 transparent",
-            maxHeight: "calc(2 * (96px + 8px) + 24px)",
-          }}
-        >
-          {/* Mobile */}
-          <div className="grid grid-cols-3 gap-2">
-            {sortedCategories.slice(0, 6).map((category) => (
-              <CategoryTotalCard
-                key={category}
-                category={category}
-                transactions={transactions}
-                isSelected={selectedCategories.includes(category)}
-                onClick={() => toggleCategory(category)}
-                color={colorPalette[sortedCategories.indexOf(category)]}
-              />
-            ))}
-          </div>
-          {sortedCategories.length > 6 && (
-            <div className="mt-2 flex w-full justify-center">
-              <div className="w-1/3 px-1">
-                <CategoryTotalCard
-                  key={sortedCategories[6]}
-                  category={sortedCategories[6]}
-                  transactions={transactions}
-                  isSelected={selectedCategories.includes(sortedCategories[6])}
-                  onClick={() => toggleCategory(sortedCategories[6])}
-                  color={colorPalette[6]}
-                />
-              </div>
-            </div>
+    <div className="no-scrollbar h-full w-full overflow-y-auto bg-background">
+      {/* Spending Breakdown */}
+      <div className="p-4">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="text-sm font-semibold text-foreground">
+            Spending Breakdown
+          </h2>
+          {totalExpense > 0 && (
+            <span className="text-xs text-muted-fg">
+              Total: ₹{totalExpense.toLocaleString("en-IN")}
+            </span>
           )}
         </div>
 
-        {/* Desktop: centered, tight fit */}
-        <div className="hidden lg:flex lg:justify-center">
-          <div className="bg-tertiaryColor inline-flex gap-x-3 rounded-lg p-3">
-            {sortedCategories.map((category) => (
-              <CategoryTotalCard
-                key={category}
-                category={category}
-                transactions={transactions}
-                isSelected={selectedCategories.includes(category)}
-                onClick={() => toggleCategory(category)}
-                color={
-                  colorPalette[
-                    sortedCategories.indexOf(category) % colorPalette.length
-                  ]
-                }
-              />
-            ))}
-          </div>
+        <div className="overflow-hidden rounded-xl border border-border bg-surface">
+          {sortedCategories.map((category, index) => {
+            const total = getCategoryTotal(category);
+            const percentage =
+              totalExpense > 0 ? (total / totalExpense) * 100 : 0;
+            const color = colorPalette[index % colorPalette.length];
+            const isSelected = selectedCategories.includes(category);
+
+            return (
+              <div key={category}>
+                <button
+                  onClick={() => toggleCategory(category)}
+                  className={`w-full px-4 py-3 text-left transition-colors ${
+                    isSelected ? "bg-accent-muted" : "hover:bg-muted"
+                  }`}
+                >
+                  <div className="mb-2 flex items-center gap-3">
+                    <img
+                      src={getImage(category)}
+                      alt=""
+                      className="h-5 w-5 object-contain"
+                    />
+                    <span className="flex-1 text-sm font-medium text-foreground">
+                      {category}
+                    </span>
+                    <span className="text-sm font-bold text-expense">
+                      {total > 0
+                        ? `₹${total.toLocaleString("en-IN")}`
+                        : "—"}
+                    </span>
+                    <div
+                      className="h-2 w-2 rounded-full transition-colors"
+                      style={{
+                        backgroundColor: isSelected ? color : "#e4e4e7",
+                      }}
+                    />
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full transition-all"
+                      style={{
+                        width: `${percentage}%`,
+                        backgroundColor: color,
+                      }}
+                    />
+                  </div>
+                </button>
+                {index < sortedCategories.length - 1 && (
+                  <div className="border-b border-border" />
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Graph - fills remaining height */}
-      <div className="min-h-0 w-full flex-1" style={{ height: 0 }}>
-        <LineGraph
-          transactions={transactions}
-          yearMonth={latestMonthAndYear}
-          selectedCategories={selectedCategories}
-          colorPalette={colorPalette}
-          sortedCategories={sortedCategories}
-        />
+      {/* Daily Trend Chart */}
+      <div className="px-4 pb-6">
+        <div className="mb-3 flex items-baseline gap-2">
+          <h2 className="text-sm font-semibold text-foreground">Daily Trend</h2>
+          {selectedCategories.length > 0 && (
+            <span className="text-xs text-muted-fg">
+              · {selectedCategories.join(", ")}
+            </span>
+          )}
+        </div>
+
+        {selectedCategories.length === 0 ? (
+          <div className="flex h-40 items-center justify-center rounded-xl border border-border bg-surface text-xs text-muted-fg">
+            Select a category above to see the trend
+          </div>
+        ) : (
+          <div className="h-64 rounded-xl border border-border bg-surface p-3">
+            <LineGraph
+              transactions={transactions}
+              yearMonth={latestMonthAndYear}
+              selectedCategories={selectedCategories}
+              colorPalette={colorPalette}
+              sortedCategories={sortedCategories}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

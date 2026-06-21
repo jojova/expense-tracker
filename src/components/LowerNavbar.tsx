@@ -1,66 +1,80 @@
 import { useState, useEffect } from "react";
-import { FaHome, FaChartPie, FaPlusCircle, FaPen } from "react-icons/fa";
+import { FaHome, FaChartPie, FaPlus, FaCheck } from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
 
 const LowerNavbar = () => {
   const navigate = useNavigate();
-  let location = useLocation();
+  const location = useLocation();
   const [selectedTab, setSelectedTab] = useState(location.pathname);
 
   useEffect(() => {
     setSelectedTab(location.pathname);
   }, [location.pathname]);
 
+  const isAdd = selectedTab === "/add-transaction";
+
   return (
-    <>
-      <div className="items-align bg-secondaryColor flex h-fit w-full flex-row justify-evenly rounded-tl-3xl rounded-tr-3xl p-2">
-        {/* Home Button */}
+    <div className="border-t border-border bg-surface px-6 pb-2 pt-1">
+      <div className="flex items-end justify-around">
+        {/* Home */}
         <button
           onClick={() => {
             navigate("/");
             setSelectedTab("/");
           }}
-          className={`btn-circle btn-md ${
-            selectedTab === "/" ? "bg-accentColor" : ""
-          } flex items-center justify-center`}
+          className={`flex flex-col items-center gap-0.5 rounded-xl px-5 py-2 transition-colors ${
+            selectedTab === "/"
+              ? "text-accent"
+              : "text-muted-fg hover:text-foreground"
+          }`}
         >
-          <FaHome className="h-[24px] w-[24px] text-white" />
+          <FaHome className="h-5 w-5" />
+          <span className="text-[10px] font-semibold">Home</span>
         </button>
 
-        {/* Edit Transaction Button */}
-        <button
-          className={`btn-circle btn-md bg-accentColor flex items-center justify-center ${selectedTab !== "/edit-transaction" ? "hidden" : ""}`}
-        >
-          <FaPen className="h-[24px] w-[24px] text-white" />
-        </button>
-
-        {/* Add Transaction Button */}
+        {/* Add — circular gradient FAB; submits form when already on add-transaction */}
         <button
           onClick={() => {
-            navigate("/add-transaction");
-            setSelectedTab("/add-transaction");
+            if (isAdd) {
+              window.dispatchEvent(new CustomEvent("fab-submit-transaction"));
+            } else {
+              navigate("/add-transaction");
+              setSelectedTab("/add-transaction");
+            }
           }}
-          className={`btn-circle btn-md ${
-            selectedTab === "/add-transaction" ? "bg-accentColor" : ""
-          } flex items-center justify-center`}
+          className="relative -mt-7 flex h-14 w-14 items-center justify-center rounded-full transition-transform duration-150 active:scale-90"
+          style={{
+            background: "linear-gradient(145deg, #818cf8 0%, #6366f1 45%, #7c3aed 100%)",
+            boxShadow: isAdd
+              ? "0 0 0 4px rgba(99,102,241,0.25), 0 6px 20px rgba(99,102,241,0.5)"
+              : "0 4px 16px rgba(99,102,241,0.45), 0 2px 6px rgba(0,0,0,0.12)",
+          }}
+          title={isAdd ? "Submit transaction" : "Add transaction"}
         >
-          <FaPlusCircle className="h-[24px] w-[24px] text-white" />
+          {isAdd ? (
+            <FaCheck className="h-5 w-5 text-white" />
+          ) : (
+            <FaPlus className="h-5 w-5 text-white" />
+          )}
         </button>
 
-        {/* Analysis Button */}
+        {/* Analysis */}
         <button
           onClick={() => {
             navigate("/analysis");
             setSelectedTab("/analysis");
           }}
-          className={`btn-circle btn-md ${
-            selectedTab === "/analysis" ? "bg-accentColor" : ""
-          } flex items-center justify-center`}
+          className={`flex flex-col items-center gap-0.5 rounded-xl px-5 py-2 transition-colors ${
+            selectedTab === "/analysis"
+              ? "text-accent"
+              : "text-muted-fg hover:text-foreground"
+          }`}
         >
-          <FaChartPie className="h-[24px] w-[24px] text-white" />
+          <FaChartPie className="h-5 w-5" />
+          <span className="text-[10px] font-semibold">Analysis</span>
         </button>
       </div>
-    </>
+    </div>
   );
 };
 

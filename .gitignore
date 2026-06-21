@@ -25,4 +25,5 @@ yarn-error.log*
 .env
 .firebaserc
 firebase.json
-.firebase/hosting.YnVpbGQ.cache
+.firebase/
+tsconfig.tsbuildinfo

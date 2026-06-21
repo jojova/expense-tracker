@@ -1,15 +1,43 @@
 @import "tailwindcss";
-@plugin "daisyui";
+
+/* Enable class-based dark mode via .dark on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-primaryColor: #070f2b;
-  --color-secondaryColor: #1b1a55;
-  --color-accentColor: #535c91;
-  --color-tertiaryColor: #9290c3;
-  --color-quaternaryColor: #7a98c4;
-  --color-incomeGreen: #328730;
-  --color-expenseRed: #ff0000;
-  --color-investmentGold: #bf9b30;
+  --color-background: #fafafa;
+  --color-surface: #ffffff;
+  --color-border: #e4e4e7;
+  --color-foreground: #18181b;
+  --color-muted: #f4f4f5;
+  --color-muted-fg: #71717a;
+  --color-accent: #6366f1;
+  --color-accent-muted: #eef2ff;
+  --color-income: #16a34a;
+  --color-income-muted: #f0fdf4;
+  --color-expense: #dc2626;
+  --color-expense-muted: #fef2f2;
 
   --font-Jost: "Jost", sans-serif;
+}
+
+/* Dark mode — overrides the CSS variables set by @theme */
+.dark {
+  --color-background: #09090b;
+  --color-surface: #18181b;
+  --color-border: #27272a;
+  --color-foreground: #fafafa;
+  --color-muted: #27272a;
+  --color-muted-fg: #a1a1aa;
+  --color-accent: #818cf8;
+  --color-accent-muted: #1e1b4b;
+  --color-income: #4ade80;
+  --color-income-muted: #052e16;
+  --color-expense: #f87171;
+  --color-expense-muted: #450a0a;
+}
+
+body {
+  font-family: var(--font-Jost);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
 }

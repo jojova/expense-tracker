@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
-import { FaArrowCircleLeft, FaArrowCircleRight } from "react-icons/fa";
-import logout from "../assets/logout.png";
-import logo from "../assets/cash.png";
+import { FaChevronLeft, FaChevronRight, FaSignOutAlt } from "react-icons/fa";
+import { MdDarkMode, MdLightMode } from "react-icons/md";
+import cashLogo from "../assets/cash.png";
 import { useAtom } from "jotai";
 import { latestMonthAndYearAtom } from "../atoms/latestMonthAndYearAtom";
 import { signOutUser } from "../firebase.utils";
@@ -11,7 +11,12 @@ import { getAllTransactions } from "../service/transactionServices";
 import { useAuth } from "../context/AuthContext";
 import { Transaction } from "../types/transaction";
 
-const UpperNavbar = () => {
+interface UpperNavbarProps {
+  isDark: boolean;
+  onToggleDark: () => void;
+}
+
+const UpperNavbar = ({ isDark, onToggleDark }: UpperNavbarProps) => {
   const navigate = useNavigate();
   const { idToken } = useAuth();
   const monthInputRef = useRef<HTMLInputElement>(null);
@@ -55,28 +60,28 @@ const UpperNavbar = () => {
   const decrementMonthAndYear = () => {
     const [year, month] = selectedMonthAndYear.split("-").map(Number);
     if (month === 1) {
-      const newMonthAndYear = `${year - 1}-12`;
-      setLatestMonthAndYear(newMonthAndYear);
-      setSelectedMonthAndYear(newMonthAndYear);
+      const v = `${year - 1}-12`;
+      setLatestMonthAndYear(v);
+      setSelectedMonthAndYear(v);
     } else {
-      const newMonth = month - 1;
-      const newMonthAndYear = `${year}-${newMonth < 10 ? "0" + newMonth : newMonth}`;
-      setLatestMonthAndYear(newMonthAndYear);
-      setSelectedMonthAndYear(newMonthAndYear);
+      const m = month - 1;
+      const v = `${year}-${m < 10 ? "0" + m : m}`;
+      setLatestMonthAndYear(v);
+      setSelectedMonthAndYear(v);
     }
   };
 
   const incrementMonthAndYear = () => {
     const [year, month] = selectedMonthAndYear.split("-").map(Number);
     if (month === 12) {
-      const newMonthAndYear = `${year + 1}-01`;
-      setLatestMonthAndYear(newMonthAndYear);
-      setSelectedMonthAndYear(newMonthAndYear);
+      const v = `${year + 1}-01`;
+      setLatestMonthAndYear(v);
+      setSelectedMonthAndYear(v);
     } else {
-      const newMonth = month + 1;
-      const newMonthAndYear = `${year}-${newMonth < 10 ? "0" + newMonth : newMonth}`;
-      setLatestMonthAndYear(newMonthAndYear);
-      setSelectedMonthAndYear(newMonthAndYear);
+      const m = month + 1;
+      const v = `${year}-${m < 10 ? "0" + m : m}`;
+      setLatestMonthAndYear(v);
+      setSelectedMonthAndYear(v);
     }
   };
 
@@ -93,22 +98,31 @@ const UpperNavbar = () => {
   ).toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
   return (
-    <div className="bg-secondaryColor w-full rounded-b-3xl px-4 pt-3 pb-4 shadow-lg">
-      {/* Row 1: Logo, Month Selector, Logout */}
-      <div className="flex w-full items-center justify-between">
-        <div className="cursor-pointer" onClick={() => navigate("/")}>
-          <img src={logo} alt="logo" className="pointer-events-none h-8 w-8" />
-        </div>
+    <div className="border-b border-border bg-surface px-4 pb-3 pt-3 shadow-sm">
+      {/* Row 1: Logo · Month selector · Actions */}
+      <div className="flex items-center justify-between">
+        {/* Logo */}
+        <button
+          onClick={() => navigate("/")}
+          className="flex h-9 w-9 items-center justify-center rounded-lg transition-opacity hover:opacity-70"
+        >
+          <img
+            src={cashLogo}
+            alt="Expense Tracker"
+            className="h-8 w-8 object-contain"
+          />
+        </button>
 
-        <div className="flex items-center gap-x-3">
+        {/* Month selector */}
+        <div className="flex items-center gap-1">
           <button
             onClick={(e) => {
               e.stopPropagation();
               decrementMonthAndYear();
             }}
-            className="text-2xl text-white"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
           >
-            <FaArrowCircleLeft />
+            <FaChevronLeft className="text-xs" />
           </button>
 
           <div
@@ -122,7 +136,7 @@ const UpperNavbar = () => {
               onChange={handleMonthChange}
               className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             />
-            <span className="bg-accentColor font-Jost block w-40 rounded-lg px-3 py-1 text-center text-base font-semibold text-white">
+            <span className="block min-w-36 px-2 text-center text-sm font-semibold text-foreground">
               {formattedMonth}
             </span>
           </div>
@@ -132,41 +146,51 @@ const UpperNavbar = () => {
               e.stopPropagation();
               incrementMonthAndYear();
             }}
-            className="text-2xl text-white"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
           >
-            <FaArrowCircleRight />
+            <FaChevronRight className="text-xs" />
           </button>
         </div>
 
-        <div className="cursor-pointer" onClick={handleLogout}>
-          <img
-            src={logout}
-            alt="logout"
-            className="pointer-events-none h-8 w-8"
-          />
+        {/* Actions: dark mode + logout */}
+        <div className="flex items-center gap-1">
+          <button
+            onClick={onToggleDark}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
+            title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {isDark ? (
+              <MdLightMode className="text-base" />
+            ) : (
+              <MdDarkMode className="text-base" />
+            )}
+          </button>
+          <button
+            onClick={handleLogout}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
+            title="Logout"
+          >
+            <FaSignOutAlt className="text-sm" />
+          </button>
         </div>
       </div>
 
-      {/* Row 2: Income | Divider | Expense */}
-      <div className="mt-3 flex w-full items-center justify-center">
-        <div className="flex flex-1 flex-col items-end pr-4">
-          <h2 className="font-Jost text-sm font-semibold text-white opacity-80">
-            Income
-          </h2>
-          <h2 className="font-Jost text-incomeGreen text-base font-bold">
-            + ₹ {monthlyIncome.toFixed(2)}
-          </h2>
+      {/* Row 2: Income / Expense summary */}
+      <div className="mt-2.5 flex items-center justify-center gap-6">
+        <div className="flex items-center gap-2">
+          <div className="h-2 w-2 rounded-full bg-income" />
+          <span className="text-xs text-muted-fg">Income</span>
+          <span className="text-sm font-bold text-income">
+            +₹{monthlyIncome.toLocaleString("en-IN")}
+          </span>
         </div>
-
-        <div className="h-10 w-px bg-white opacity-30" />
-
-        <div className="flex flex-1 flex-col items-start pl-4">
-          <h2 className="font-Jost text-sm font-semibold text-white opacity-80">
-            Expense
-          </h2>
-          <h2 className="font-Jost text-expenseRed text-base font-bold">
-            - ₹ {monthlyExpense.toFixed(2)}
-          </h2>
+        <div className="h-4 w-px bg-border" />
+        <div className="flex items-center gap-2">
+          <div className="h-2 w-2 rounded-full bg-expense" />
+          <span className="text-xs text-muted-fg">Expenses</span>
+          <span className="text-sm font-bold text-expense">
+            −₹{monthlyExpense.toLocaleString("en-IN")}
+          </span>
         </div>
       </div>
     </div>

@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Transaction } from "../types/transaction";
 import CategoryCard from "../components/CategoryCard";
 import { editTransaction } from "../service/transactionServices";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
-import { FaUndoAlt } from "react-icons/fa";
+import { FaUndoAlt, FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { IoClose } from "react-icons/io5";
 
 const expenseCategories = [
@@ -20,6 +20,10 @@ const expenseCategories = [
 ];
 
 const incomeCategories = ["Salary", "Refund", "Borrow"];
+
+const inputClass =
+  "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-foreground placeholder-muted-fg focus:border-accent focus:outline-none transition-colors";
+const labelClass = "mb-1 block text-xs font-semibold text-muted-fg";
 
 const EditTransactionPage = () => {
   const queryClient = useQueryClient();
@@ -39,177 +43,121 @@ const EditTransactionPage = () => {
     entityType: transactionProps.entityType || "transactions",
   });
   const [isFormDataUnchanged, setIsFormDataUnchanged] = useState(true);
+  const [detailsOpen, setDetailsOpen] = useState<boolean>(false);
 
-  const isFormUnchanged = (updatedFormData: Transaction) => {
-    return JSON.stringify(updatedFormData) === JSON.stringify(transactionProps);
-  };
+  const isFormUnchanged = (updated: Transaction) =>
+    JSON.stringify(updated) === JSON.stringify(transactionProps);
 
-  const handleChange = (
-    event: React.ChangeEvent<
-      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >,
-  ) => {
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
-    setFormData((prevData) => {
-      const updatedFormData = { ...prevData, [name]: value };
-      setIsFormDataUnchanged(isFormUnchanged(updatedFormData));
-      return updatedFormData;
+    setFormData((prev) => {
+      const updated = { ...prev, [name]: value };
+      setIsFormDataUnchanged(isFormUnchanged(updated));
+      return updated;
     });
   };
 
   const handleFieldChange = (fieldName: string, value: string) => {
-    setFormData((prevData) => {
-      const updatedFormData = { ...prevData, [fieldName]: value };
+    setFormData((prev) => {
+      const updated = { ...prev, [fieldName]: value };
       if (fieldName === "type") {
         if (value === "Expense" && transactionProps.type === "Expense") {
-          updatedFormData.category = transactionProps.category;
+          updated.category = transactionProps.category;
         } else if (value === "Income" && transactionProps.type === "Income") {
-          updatedFormData.category = transactionProps.category;
+          updated.category = transactionProps.category;
         } else {
-          updatedFormData.category = "";
+          updated.category = "";
           setIsFormDataUnchanged(true);
         }
       }
-      if (updatedFormData.category !== "")
-        setIsFormDataUnchanged(isFormUnchanged(updatedFormData));
-      return updatedFormData;
+      if (updated.category !== "") setIsFormDataUnchanged(isFormUnchanged(updated));
+      return updated;
     });
   };
 
   const editTransactionMutation = useMutation<void, Error, Transaction>({
-    mutationFn: async (transactionData: Transaction) => {
-      await editTransaction(idToken, transactionData);
+    mutationFn: async (data: Transaction) => {
+      await editTransaction(idToken, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       setTransactionProps(formData);
       setIsFormDataUnchanged(true);
-      toast.success("Transaction edited successfully!");
+      toast.success("Transaction updated!");
       navigate("/");
     },
     onError: (error: Error) => {
-      toast.error(`Failed to edit transaction! \n ${error.message}`);
+      toast.error("Failed to update transaction", { description: error.message });
     },
   });
 
-  const handleSubmit = () => {
-    editTransactionMutation.mutate(formData);
-  };
-
-  const labelClass =
-    "font-Jost mb-0.5 block text-xs font-semibold text-white opacity-90";
-  const inputClass =
-    "font-Jost w-full rounded-lg border border-accentColor bg-secondaryColor px-3 py-1.5 text-sm text-white placeholder-white/50 focus:outline-none focus:border-white/50";
-  const selectedBtn = "bg-secondaryColor border-2 border-accentColor";
-  const unselectedBtn = "bg-accentColor/40 border border-accentColor/20";
-
-  const currentCategories =
+  const categories =
     formData.type === "Expense" ? expenseCategories : incomeCategories;
 
+  const detailsSummary = `${formData.date} · ${formData.time.slice(0, 5)}${formData.description ? ` · ${formData.description}` : ""}`;
+
   return (
-    <div className="bg-primaryColor h-full w-full p-2 pb-3">
-      <div className="bg-tertiaryColor flex h-full w-full flex-col overflow-hidden rounded-2xl p-4 shadow-xl lg:mx-auto lg:w-[90%]">
-        <div className="no-scrollbar flex min-h-0 flex-1 flex-col justify-between gap-y-0 overflow-y-auto lg:justify-start lg:gap-y-3">
-          {/* Title, Reset, Close */}
-          <div className="flex w-full items-center justify-between">
-            <h2 className="font-Jost text-lg font-semibold text-white underline">
-              Edit Transaction
-            </h2>
-            <div className="flex items-center gap-x-2">
-              <button
-                title="Reset Form"
-                onClick={() => {
-                  setIsFormDataUnchanged(true);
-                  setFormData(initialTransactionProps);
-                }}
-                className="btn-circle btn-sm bg-secondaryColor flex items-center justify-center text-white"
-              >
-                <FaUndoAlt className="text-xs" />
-              </button>
-              <button
-                onClick={() => navigate("/")}
-                className="btn-circle btn-sm bg-secondaryColor flex items-center justify-center text-white"
-              >
-                <IoClose className="text-sm" />
-              </button>
-            </div>
+    <div className="no-scrollbar h-full w-full overflow-y-auto bg-background">
+      <div className="mx-auto max-w-lg px-4 py-4">
+        {/* Header */}
+        <div className="mb-5 flex items-center justify-between">
+          <h1 className="text-lg font-bold text-foreground">Edit Transaction</h1>
+          <div className="flex items-center gap-1">
+            <button
+              title="Reset form"
+              onClick={() => {
+                setIsFormDataUnchanged(true);
+                setFormData(initialTransactionProps);
+              }}
+              className="rounded-lg p-2 text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <FaUndoAlt className="h-3.5 w-3.5" />
+            </button>
+            <button
+              onClick={() => navigate("/")}
+              className="rounded-lg p-2 text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <IoClose className="h-4 w-4" />
+            </button>
           </div>
+        </div>
 
-          {/* Date and Time */}
-          <div className="flex w-full gap-x-3">
-            <div className="flex w-1/2 flex-col">
-              <label htmlFor="date" className={labelClass}>
-                Date
-              </label>
-              <input
-                type="date"
-                id="date"
-                name="date"
-                value={formData.date}
-                onChange={handleChange}
-                className={inputClass}
-              />
-            </div>
-            <div className="flex w-1/2 flex-col">
-              <label htmlFor="time" className={labelClass}>
-                Time
-              </label>
-              <input
-                type="time"
-                id="time"
-                name="time"
-                value={formData.time}
-                onChange={handleChange}
-                className={inputClass}
-              />
-            </div>
-          </div>
-
-          {/* Amount and Description */}
-          <div className="flex w-full flex-col gap-y-3 lg:flex-row lg:gap-x-3 lg:gap-y-0">
-            <div className="flex w-full flex-col lg:w-1/2">
-              <label htmlFor="amount" className={labelClass}>
-                Amount
-              </label>
-              <input
-                type="text"
-                id="amount"
-                name="amount"
-                value={formData.amount}
-                onChange={handleChange}
-                className={inputClass}
-                placeholder="0.00"
-              />
-            </div>
-            <div className="flex w-full flex-col lg:w-1/2">
-              <label htmlFor="description" className={labelClass}>
-                Description
-              </label>
-              <input
-                type="text"
-                id="description"
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                className={inputClass}
-                placeholder="Optional"
-              />
-            </div>
+        <div className="flex flex-col gap-4">
+          {/* Amount — hero field */}
+          <div className="rounded-xl border border-border bg-surface px-4 py-5">
+            <label className={labelClass}>Amount (₹)</label>
+            <input
+              type="text"
+              inputMode="decimal"
+              name="amount"
+              value={formData.amount}
+              onChange={handleChange}
+              placeholder="0.00"
+              className="w-full bg-transparent text-4xl font-bold text-foreground placeholder-border focus:outline-none"
+            />
           </div>
 
           {/* Type */}
-          <div className="flex flex-col gap-y-1">
+          <div>
             <label className={labelClass}>Type</label>
-            <div className="flex w-full gap-x-3">
+            <div className="flex gap-2">
               <button
-                className={`font-Jost text-expenseRed flex-1 rounded-lg py-1.5 text-sm font-semibold transition-all ${formData.type === "Expense" ? selectedBtn : unselectedBtn}`}
                 onClick={() => handleFieldChange("type", "Expense")}
+                className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-colors ${
+                  formData.type === "Expense"
+                    ? "bg-expense text-white"
+                    : "bg-muted text-muted-fg hover:bg-border"
+                }`}
               >
                 Expense
               </button>
               <button
-                className={`font-Jost text-incomeGreen flex-1 rounded-lg py-1.5 text-sm font-semibold transition-all ${formData.type === "Income" ? selectedBtn : unselectedBtn}`}
                 onClick={() => handleFieldChange("type", "Income")}
+                className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-colors ${
+                  formData.type === "Income"
+                    ? "bg-income text-white"
+                    : "bg-muted text-muted-fg hover:bg-border"
+                }`}
               >
                 Income
               </button>
@@ -217,76 +165,38 @@ const EditTransactionPage = () => {
           </div>
 
           {/* Category */}
-          <div className="flex flex-col gap-y-1">
+          <div>
             <label className={labelClass}>Category</label>
-            {formData.type === "Expense" ? (
-              <>
-                {/* Desktop: all 7 in one row */}
-                <div
-                  className="hidden lg:grid lg:gap-2"
-                  style={{ gridTemplateColumns: "repeat(7, minmax(0, 1fr))" }}
-                >
-                  {expenseCategories.map((category) => (
-                    <CategoryCard
-                      key={category}
-                      category={category}
-                      selectedCategory={formData.category}
-                      onClick={() => handleFieldChange("category", category)}
-                    />
-                  ))}
-                </div>
-                {/* Mobile: 4 on top row, 3 centered on bottom row */}
-                <div className="flex flex-col gap-y-2 lg:hidden">
-                  <div className="grid grid-cols-4 gap-2">
-                    {expenseCategories.slice(0, 4).map((category) => (
-                      <CategoryCard
-                        key={category}
-                        category={category}
-                        selectedCategory={formData.category}
-                        onClick={() => handleFieldChange("category", category)}
-                      />
-                    ))}
-                  </div>
-                  <div className="flex justify-center gap-2">
-                    {expenseCategories.slice(4).map((category) => (
-                      <div key={category} className="w-[calc(25%-0.375rem)]">
-                        <CategoryCard
-                          category={category}
-                          selectedCategory={formData.category}
-                          onClick={() =>
-                            handleFieldChange("category", category)
-                          }
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div
-                className={`grid gap-2 ${currentCategories.length <= 3 ? "grid-cols-3" : "grid-cols-4"}`}
-              >
-                {currentCategories.map((category) => (
-                  <CategoryCard
-                    key={category}
-                    category={category}
-                    selectedCategory={formData.category}
-                    onClick={() => handleFieldChange("category", category)}
-                  />
-                ))}
-              </div>
-            )}
+            <div
+              className="grid gap-2"
+              style={{
+                gridTemplateColumns: `repeat(${Math.min(categories.length, 4)}, minmax(0, 1fr))`,
+              }}
+            >
+              {categories.map((cat) => (
+                <CategoryCard
+                  key={cat}
+                  category={cat}
+                  selectedCategory={formData.category}
+                  onClick={() => handleFieldChange("category", cat)}
+                />
+              ))}
+            </div>
           </div>
 
           {/* Mode */}
-          <div className="flex flex-col gap-y-1">
-            <label className={labelClass}>Mode</label>
-            <div className="flex w-full gap-x-3">
+          <div>
+            <label className={labelClass}>Payment Mode</label>
+            <div className="flex gap-2">
               {["UPI", "Cash", "Card"].map((mode) => (
                 <button
                   key={mode}
-                  className={`font-Jost flex-1 rounded-lg py-1.5 text-sm font-semibold text-white transition-all ${formData.mode === mode ? selectedBtn : unselectedBtn}`}
                   onClick={() => handleFieldChange("mode", mode)}
+                  className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-colors ${
+                    formData.mode === mode
+                      ? "bg-accent text-white"
+                      : "bg-muted text-muted-fg hover:bg-border"
+                  }`}
                 >
                   {mode}
                 </button>
@@ -294,14 +204,87 @@ const EditTransactionPage = () => {
             </div>
           </div>
 
+          {/* Collapsible details */}
+          <div className="overflow-hidden rounded-xl border border-border bg-surface">
+            <button
+              onClick={() => setDetailsOpen((v) => !v)}
+              className="flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-muted"
+            >
+              <span className="text-xs font-semibold text-muted-fg">
+                Details
+              </span>
+              <div className="flex items-center gap-2">
+                {!detailsOpen && (
+                  <span className="max-w-48 truncate text-[11px] text-muted-fg">
+                    {detailsSummary}
+                  </span>
+                )}
+                {detailsOpen ? (
+                  <FaChevronUp className="h-3 w-3 text-muted-fg" />
+                ) : (
+                  <FaChevronDown className="h-3 w-3 text-muted-fg" />
+                )}
+              </div>
+            </button>
+
+            {detailsOpen && (
+              <div className="flex flex-col gap-4 border-t border-border px-4 pb-4 pt-3">
+                {/* Date + Time */}
+                <div className="flex gap-3">
+                  <div className="flex-1">
+                    <label htmlFor="date" className={labelClass}>
+                      Date
+                    </label>
+                    <input
+                      type="date"
+                      id="date"
+                      name="date"
+                      value={formData.date}
+                      onChange={handleChange}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <label htmlFor="time" className={labelClass}>
+                      Time
+                    </label>
+                    <input
+                      type="time"
+                      id="time"
+                      name="time"
+                      value={formData.time}
+                      onChange={handleChange}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                {/* Description */}
+                <div>
+                  <label htmlFor="description" className={labelClass}>
+                    Note (optional)
+                  </label>
+                  <input
+                    type="text"
+                    id="description"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleChange}
+                    placeholder="What's this for?"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Submit */}
           <button
-            type="submit"
-            onClick={handleSubmit}
+            onClick={() => editTransactionMutation.mutate(formData)}
             disabled={isFormDataUnchanged || editTransactionMutation.isPending}
-            className="bg-secondaryColor font-Jost w-full rounded-xl py-2 text-sm font-semibold text-white shadow-md transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-xl bg-accent py-3 text-sm font-semibold text-white shadow-sm transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {editTransactionMutation.isPending ? "Saving..." : "Save Changes"}
+            {editTransactionMutation.isPending ? "Saving…" : "Save Changes"}
           </button>
         </div>
       </div>

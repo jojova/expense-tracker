@@ -5,7 +5,6 @@ import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 
 interface DayTransactionsCardProps {
   date: string;
-  isExpanded: boolean;
   transactions: Transaction[];
 }
 
@@ -19,59 +18,69 @@ const formatDate = (dateStr: string) => {
 
 const DayTransactionsCard = ({
   date,
-  isExpanded,
   transactions,
 }: DayTransactionsCardProps) => {
-  const [localOverride, setLocalOverride] = useState<boolean | null>(null);
-
-  const expanded = localOverride !== null ? localOverride : isExpanded;
-
-  const handleToggle = () => {
-    setLocalOverride(!expanded);
-  };
+  const [isExpanded, setIsExpanded] = useState<boolean>(true);
 
   const sortedTransactions = [...transactions].sort((a, b) => {
-    const timeA = new Date(`1970-01-01T${a.time}`).getTime();
-    const timeB = new Date(`1970-01-01T${b.time}`).getTime();
+    const timeA = new Date(`1970-01-01T${a.time ?? "00:00:00"}`).getTime();
+    const timeB = new Date(`1970-01-01T${b.time ?? "00:00:00"}`).getTime();
     return timeB - timeA;
   });
 
-  const dayTotal = sortedTransactions
+  const dayExpense = sortedTransactions
     .filter((t) => t.type === "Expense")
     .reduce((sum, t) => sum + Number(t.amount), 0);
 
-  return (
-    <div
-      className="bg-tertiaryColor mx-auto flex h-fit w-[90%] flex-col items-center justify-center gap-y-4 rounded-2xl py-4 lg:py-8"
-      onClick={handleToggle}
-    >
-      <h2 className="font-Jost flex w-[90%] cursor-pointer items-center justify-between text-lg font-bold text-white underline">
-        {formatDate(date)} • ₹{" "}
-        {dayTotal % 1 === 0 ? dayTotal.toFixed(0) : dayTotal.toFixed(2)}
-        {expanded ? (
-          <IoIosArrowUp className="h-6 w-6 text-white" />
-        ) : (
-          <IoIosArrowDown className="h-6 w-6 text-white" />
-        )}
-      </h2>
+  const dayIncome = sortedTransactions
+    .filter((t) => t.type === "Income")
+    .reduce((sum, t) => sum + Number(t.amount), 0);
 
-      {expanded && (
-        <>
+  const formatAmount = (n: number) =>
+    n % 1 === 0 ? n.toLocaleString("en-IN") : n.toFixed(2);
+
+  return (
+    <div className="mx-4">
+      {/* Date header */}
+      <button
+        className="flex w-full items-center justify-between py-2"
+        onClick={() => setIsExpanded((prev) => !prev)}
+      >
+        <div className="flex items-center gap-2">
+          {isExpanded ? (
+            <IoIosArrowUp className="h-3.5 w-3.5 text-muted-fg" />
+          ) : (
+            <IoIosArrowDown className="h-3.5 w-3.5 text-muted-fg" />
+          )}
+          <span className="text-sm font-semibold text-foreground">
+            {formatDate(date)}
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          {dayIncome > 0 && (
+            <span className="text-xs font-semibold text-income">
+              +₹{formatAmount(dayIncome)}
+            </span>
+          )}
+          {dayExpense > 0 && (
+            <span className="text-xs font-semibold text-expense">
+              −₹{formatAmount(dayExpense)}
+            </span>
+          )}
+        </div>
+      </button>
+
+      {isExpanded && (
+        <div className="mb-4 overflow-hidden rounded-xl border border-border bg-surface">
           {sortedTransactions.map((transaction, index) => (
-            <TransactionCard
-              key={index}
-              entityType={transaction.entityType}
-              ID={transaction.ID}
-              date={transaction.date}
-              time={transaction.time}
-              type={transaction.type}
-              category={transaction.category}
-              mode={transaction.mode}
-              amount={transaction.amount}
-              description={transaction.description}
-            />
+            <div key={transaction.ID || index}>
+              <TransactionCard {...transaction} />
+              {index < sortedTransactions.length - 1 && (
+                <div className="mx-4 border-b border-border" />
+              )}
+            </div>
           ))}
-        </>
+        </div>
       )}
     </div>
   );

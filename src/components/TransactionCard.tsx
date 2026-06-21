@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { FaPen, FaTrashAlt } from "react-icons/fa";
 import { Transaction } from "../types/transaction";
 import { deleteTransaction } from "../service/transactionServices";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
+import ConfirmDialog from "./ConfirmDialog";
 
 const imageModules = import.meta.glob("../assets/*.png", {
   eager: true,
@@ -20,6 +22,7 @@ const TransactionCard = (props: Transaction) => {
   const typeImage = getImage(props.category);
   const modeImage = getImage(props.mode);
 
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const queryClient = useQueryClient();
   const { idToken } = useAuth();
   const navigate = useNavigate();
@@ -38,97 +41,85 @@ const TransactionCard = (props: Transaction) => {
       toast.success("Transaction deleted successfully!");
     },
     onError: (error: Error) => {
-      toast.error(`Failed to delete transaction! \n ${error.message}`);
+      toast.error("Failed to delete transaction", { description: error.message });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
     },
   });
 
-  const handleDelete = () => {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this transaction?",
-    );
-    if (confirmed) {
-      deleteTransactionMutation.mutate(props.ID);
-    }
-  };
+  const handleDelete = () => setConfirmOpen(true);
 
   return (
+    <>
+    <ConfirmDialog
+      open={confirmOpen}
+      title="Delete transaction?"
+      description={`${props.category} · ${props.type === "Income" ? "+" : "−"}₹${Number(props.amount).toLocaleString("en-IN")}`}
+      confirmLabel="Delete"
+      destructive
+      onConfirm={() => {
+        setConfirmOpen(false);
+        deleteTransactionMutation.mutate(props.ID);
+      }}
+      onCancel={() => setConfirmOpen(false)}
+    />
     <div
-      onClick={(event) => event.stopPropagation()}
-      className="flex h-fit w-[90%] flex-col gap-2 rounded-2xl bg-accentColor p-4 text-center"
+      onClick={(e) => e.stopPropagation()}
+      className="flex items-center gap-3 px-4 py-3"
     >
-      <div className="flex items-center justify-around">
-        <img
-          src={typeImage}
-          alt=""
-          className="pointer-events-none w-[20%] lg:w-[8%]"
-        />
+      {/* Category icon */}
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted">
+        <img src={typeImage} alt="" className="h-5 w-5 object-contain" />
+      </div>
 
-        <div className="no-scrollbar flex w-[25%] flex-col overflow-scroll">
-          <h2 className="font-Jost text-lg font-bold text-white lg:text-3xl">
-            {props.category}
-          </h2>
-          <div className="flex items-center justify-center gap-x-1">
-            <img
-              src={modeImage}
-              alt=""
-              className="pointer-events-none h-[16px] w-[16px]"
-            />
-            <h2 className="lg:text-md font-Jost text-sm font-bold text-white">
-              {props.mode}
-            </h2>
-          </div>
-        </div>
-
-        <div className="flex w-[25%] flex-col items-center justify-around gap-y-2">
-          <button className="rounded-full bg-quaternaryColor px-2 font-Jost text-xs font-medium text-white lg:px-8 lg:text-sm">
-            {props.time}
-          </button>
-          <h2
-            className={`font-Jost ${
-              props.type === "Expense"
-                ? "text-expenseRed"
-                : props.type === "Income"
-                  ? "text-incomeGreen"
-                  : "text-investmentGold"
-            } text-lg font-bold lg:text-4xl`}
-          >
-            {`${props.type === "Income" ? "+ " : "- "} ₹${props.amount}`}
-          </h2>
-        </div>
-
-        <div className="flex flex-col content-around items-baseline gap-y-4">
-          <button
-            onClick={() =>
-              navigate(`/edit-transaction?ID=${props.ID}`, {
-                state: { transactionProps: props },
-              })
-            }
-            disabled={deleteTransactionMutation.isPending}
-            className="btn-circle btn-sm flex items-center justify-center bg-quaternaryColor text-white disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <FaPen className="text-lg font-semibold" />
-          </button>
-          <button
-            onClick={handleDelete}
-            disabled={deleteTransactionMutation.isPending}
-            className="btn-circle btn-sm flex items-center justify-center bg-quaternaryColor text-white disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <FaTrashAlt className="text-lg font-semibold" />
-          </button>
+      {/* Category + description + mode/time */}
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-semibold text-foreground">{props.category}</p>
+        {props.description && (
+          <p className="truncate text-xs text-muted-fg">{props.description}</p>
+        )}
+        <div className="mt-0.5 flex items-center gap-1.5">
+          <img src={modeImage} alt="" className="h-3 w-3 opacity-50" />
+          <span className="text-[10px] text-muted-fg">
+            {props.mode}{props.time ? ` · ${props.time.slice(0, 5)}` : ""}
+          </span>
         </div>
       </div>
 
-      <div
-        className={`${props.description ? "flex h-[25%] w-full items-center justify-around rounded-lg bg-tertiaryColor" : "hidden"}`}
+      {/* Amount */}
+      <span
+        className={`text-sm font-bold ${
+          props.type === "Income" ? "text-income" : "text-expense"
+        }`}
       >
-        <h2 className="no-scrollbar overflow-x-scroll whitespace-nowrap px-2 font-Jost text-xl font-bold text-white">
-          {props.description}
-        </h2>
+        {props.type === "Income" ? "+" : "−"}₹
+        {Number(props.amount).toLocaleString("en-IN")}
+      </span>
+
+      {/* Actions */}
+      <div className="flex items-center gap-0.5">
+        <button
+          onClick={() =>
+            navigate(`/edit-transaction?ID=${props.ID}`, {
+              state: { transactionProps: props },
+            })
+          }
+          disabled={deleteTransactionMutation.isPending}
+          className="rounded-lg p-1.5 text-muted-fg transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
+        >
+          <FaPen className="h-3 w-3" />
+        </button>
+        <button
+          onClick={handleDelete}
+          disabled={deleteTransactionMutation.isPending}
+          className="rounded-lg p-1.5 text-muted-fg transition-colors hover:bg-expense-muted hover:text-expense disabled:opacity-40"
+        >
+          <FaTrashAlt className="h-3 w-3" />
+        </button>
       </div>
     </div>
+    </>
   );
 };
 

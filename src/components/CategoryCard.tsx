@@ -19,24 +19,30 @@ const CategoryCard = ({
   selectedCategory,
   onClick,
 }: CategoryCardProps) => {
+  const isSelected = category === selectedCategory;
+
   return (
-    <div
-      className={`flex flex-col items-center justify-center rounded-xl p-1.5 py-2 transition-all ${
-        category === selectedCategory
-          ? "border-accentColor bg-secondaryColor border-2"
-          : "border-accentColor/20 bg-accentColor/40 border"
+    <button
+      className={`flex flex-col items-center justify-center gap-1 rounded-xl border-2 p-2 transition-all ${
+        isSelected
+          ? "border-accent bg-accent-muted"
+          : "border-transparent bg-muted hover:bg-border"
       }`}
       onClick={() => onClick?.(category)}
     >
       <img
         src={getImage(category)}
         alt=""
-        className="pointer-events-none h-7 w-7"
+        className="h-7 w-7 object-contain"
       />
-      <label className="font-Jost mt-0.5 w-full text-center text-[10px] leading-tight font-semibold wrap-break-word text-white">
+      <span
+        className={`w-full text-center text-[10px] font-semibold leading-tight ${
+          isSelected ? "text-accent" : "text-muted-fg"
+        }`}
+      >
         {category}
-      </label>
-    </div>
+      </span>
+    </button>
   );
 };
 

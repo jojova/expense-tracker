@@ -5,9 +5,9 @@ import {
   YAxis,
   CartesianGrid,
   Legend,
+  Tooltip,
   ResponsiveContainer,
   ReferenceLine,
-  LabelList,
   DotProps,
 } from "recharts";
 import { Transaction } from "../types/transaction";
@@ -19,6 +19,16 @@ interface LineGraphProps {
   colorPalette: string[];
   sortedCategories: string[];
 }
+
+const getDotColor = (value: number): string =>
+  value > 200 ? "#dc2626" : "#16a34a";
+
+const CustomDot = (props: DotProps & { dataKey: string }) => {
+  const { cx, cy, dataKey } = props;
+  const value = (props as unknown as { payload: Record<string, number> })
+    .payload[dataKey];
+  return <circle cx={cx} cy={cy} r={3.5} fill={getDotColor(value)} stroke="none" />;
+};
 
 const LineGraph = ({
   transactions,
@@ -34,101 +44,95 @@ const LineGraph = ({
     new Set(
       transactions
         .filter((t) => t.category)
-        .map((transaction) => transaction.category),
+        .map((t) => t.category),
     ),
   );
 
   const data = Array.from({ length: daysInMonth }, (_, i) => {
     const dataPoint: { [key: string]: number } = { Day: i + 1 };
-    categories.forEach((category) => {
-      dataPoint[category] = 0;
+    categories.forEach((cat) => {
+      dataPoint[cat] = 0;
     });
     return dataPoint;
   });
 
   const filteredTransactions = transactions.filter(
-    (transaction) =>
-      transaction.date &&
-      transaction.date.startsWith(yearMonth) &&
-      transaction.type === "Expense",
+    (t) =>
+      t.date &&
+      t.date.startsWith(yearMonth) &&
+      t.type === "Expense",
   );
 
-  function addAmounts(amount1: number, amount2: number): number {
-    return parseFloat((amount1 + amount2).toFixed(2));
-  }
-
-  filteredTransactions.forEach((transaction) => {
-    const day = new Date(transaction.date).getDate();
-    if (data[day - 1] && data[day - 1][transaction.category] !== undefined) {
-      data[day - 1][transaction.category] = addAmounts(
-        data[day - 1][transaction.category],
-        parseFloat(transaction.amount.toString()),
+  filteredTransactions.forEach((t) => {
+    const day = new Date(t.date).getDate();
+    if (data[day - 1] && data[day - 1][t.category] !== undefined) {
+      data[day - 1][t.category] = parseFloat(
+        (data[day - 1][t.category] + parseFloat(t.amount.toString())).toFixed(2),
       );
     }
   });
 
-  const getDotColor = (value: number): string => {
-    return value > 200 ? "#FF0000" : "#328730";
-  };
-
-  const CustomDot = (props: DotProps & { dataKey: string }) => {
-    const { cx, cy, dataKey } = props;
-    const value = (props as unknown as { payload: Record<string, number> })
-      .payload[dataKey];
-    return (
-      <circle cx={cx} cy={cy} r={4} fill={getDotColor(value)} stroke="none" />
-    );
-  };
-
   return (
     <ResponsiveContainer width="100%" height="100%">
       <LineChart
-        width={500}
-        height={300}
         data={data}
-        margin={{ top: 5, right: 20, left: 0, bottom: 5 }}
-        className="cursor-pointer"
+        margin={{ top: 8, right: 16, left: -10, bottom: 4 }}
       >
-        <CartesianGrid
-          stroke="#FFFFFF"
-          strokeOpacity={0.15}
-          strokeDasharray="3 3"
+        <CartesianGrid stroke="var(--color-border)" strokeDasharray="3 3" />
+        <XAxis
+          dataKey="Day"
+          stroke="var(--color-border)"
+          tick={{ fontSize: 10, fill: "var(--color-muted-fg)" }}
+          tickLine={false}
         />
-        <XAxis dataKey="Day" stroke="#FFFFFF" strokeOpacity={0.15} />
-        <YAxis stroke="#FFFFFF" strokeOpacity={0.15} />
-        <Legend />
+        <YAxis
+          stroke="var(--color-border)"
+          tick={{ fontSize: 10, fill: "var(--color-muted-fg)" }}
+          tickLine={false}
+          axisLine={false}
+        />
+        <Tooltip
+          contentStyle={{
+            backgroundColor: "var(--color-surface)",
+            border: "1px solid var(--color-border)",
+            borderRadius: "10px",
+            fontSize: "12px",
+            boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.15)",
+          }}
+          labelStyle={{ color: "var(--color-foreground)", fontWeight: 600 }}
+          itemStyle={{ color: "var(--color-muted-fg)" }}
+        />
+        <Legend
+          wrapperStyle={{ fontSize: "11px", paddingTop: "8px", color: "var(--color-muted-fg)" }}
+        />
         {selectedCategories.includes("Food") &&
         selectedCategories.length === 1 ? (
           <ReferenceLine
             y={200}
-            stroke="#FF0000"
-            label={{ value: "200", position: "left", fill: "#FF0000" }}
+            stroke="#dc2626"
+            strokeDasharray="4 4"
+            label={{ value: "₹200 budget", position: "insideTopLeft", fill: "#dc2626", fontSize: 10 }}
           />
         ) : null}
         {selectedCategories.map((category) => {
           const color =
-            colorPalette[
-              sortedCategories.indexOf(category) % colorPalette.length
-            ];
+            colorPalette[sortedCategories.indexOf(category) % colorPalette.length];
           return (
             <Line
               key={category}
               type="monotone"
               dataKey={category}
               stroke={color}
+              strokeWidth={2}
               dot={
                 category === "Food" ? (
                   <CustomDot dataKey={category} />
-                ) : undefined
+                ) : (
+                  false
+                )
               }
-            >
-              <LabelList
-                dataKey={category}
-                position="right"
-                stroke={color}
-                fontSize={10}
-              />
-            </Line>
+              activeDot={{ r: 4, strokeWidth: 0 }}
+            />
           );
         })}
       </LineChart>
