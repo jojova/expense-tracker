@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Transaction } from "../types/transaction";
 import DayTransactionsCard from "../components/DayTransactionsCard";
 import FilterBar, { FilterState, defaultFilters } from "../components/FilterBar";
@@ -7,7 +7,7 @@ import { latestMonthAndYearAtom } from "../atoms/latestMonthAndYearAtom";
 import { useQuery } from "@tanstack/react-query";
 import { getAllTransactions } from "../service/transactionServices";
 import { useAuth } from "../context/AuthContext";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const matchesSearch = (t: Transaction, query: string): boolean => {
   const q = query.toLowerCase().trim();
@@ -25,16 +25,19 @@ const HomePage = () => {
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
   const { idToken } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const { highlightId, highlightDate } = (location.state ?? {}) as { highlightId?: string; highlightDate?: string };
 
-  // Switch to the month of the added/edited transaction
-  const handledRef = useRef<string | undefined>(undefined);
+  // Snapshot highlight values at mount so refetch re-renders don't re-trigger
+  const [activeHighlightId] = useState(highlightId);
+  const [activeHighlightDate] = useState(highlightDate);
+
   useEffect(() => {
-    if (!highlightDate || handledRef.current === highlightDate) return;
-    handledRef.current = highlightDate;
-    const ym = highlightDate.slice(0, 7);
-    setLatestMonthAndYear(ym);
-  }, [highlightDate, setLatestMonthAndYear]);
+    if (!activeHighlightDate) return;
+    setLatestMonthAndYear(activeHighlightDate.slice(0, 7));
+    // Clear router state so navigating back/forward doesn't re-highlight
+    navigate("/", { replace: true, state: {} });
+  }, [activeHighlightDate, setLatestMonthAndYear, navigate]);
 
   const { data: transactions = [], isLoading } = useQuery<Transaction[]>({
     queryKey: ["transactions"],
@@ -112,8 +115,8 @@ const HomePage = () => {
               key={date}
               date={date}
               transactions={txns}
-              highlightId={highlightDate === date ? highlightId : undefined}
-              highlightDate={highlightDate === date ? highlightDate : undefined}
+              highlightId={activeHighlightDate === date ? activeHighlightId : undefined}
+              highlightDate={activeHighlightDate === date ? activeHighlightDate : undefined}
             />
           ))
         )}
