@@ -14,9 +14,18 @@ const MonthYearPicker = ({ value, onChange, children }: MonthYearPickerProps) =>
   const selectedYear = parseInt(value.split("-")[0]);
   const selectedMonth = parseInt(value.split("-")[1]) - 1;
 
+  const now = new Date();
+  const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const isCurrentMonth = value === currentYM;
+
   const handleSelect = (year: number, month: number) => {
     const m = String(month + 1).padStart(2, "0");
     onChange(`${year}-${m}`);
+    setOpen(false);
+  };
+
+  const resetToToday = () => {
+    onChange(currentYM);
     setOpen(false);
   };
 
@@ -37,6 +46,14 @@ const MonthYearPicker = ({ value, onChange, children }: MonthYearPickerProps) =>
             onSelect={handleSelect}
             initialPhase="year"
           />
+          {!isCurrentMonth && (
+            <button
+              onClick={resetToToday}
+              className="mt-2 w-full cursor-pointer rounded-lg py-1 text-center text-[11px] text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
+            >
+              Reset to current month
+            </button>
+          )}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

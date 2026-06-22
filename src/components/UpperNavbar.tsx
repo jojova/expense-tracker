@@ -86,14 +86,6 @@ const UpperNavbar = ({ isDark, onToggleDark }: UpperNavbarProps) => {
     }
   };
 
-  const currentMonthAndYear = new Date().toLocaleDateString("en-CA", options).slice(0, 7);
-  const isCurrentMonth = latestMonthAndYear === currentMonthAndYear;
-
-  const resetToCurrentMonth = () => {
-    setSelectedMonthAndYear(currentMonthAndYear);
-    setLatestMonthAndYear(currentMonthAndYear);
-  };
-
   const formattedMonth = new Date(
     latestMonthAndYear + "-01",
   ).toLocaleDateString("en-US", { month: "long", year: "numeric" });
@@ -142,15 +134,6 @@ const UpperNavbar = ({ isDark, onToggleDark }: UpperNavbarProps) => {
             <FaChevronRight className="text-xs" />
           </button>
 
-          {!isCurrentMonth && (
-            <button
-              onClick={resetToCurrentMonth}
-              title="Go to current month"
-              className="ml-0.5 flex h-6 cursor-pointer items-center rounded-full bg-accent/10 px-2 text-[10px] font-semibold text-accent transition-colors hover:bg-accent/20"
-            >
-              Today
-            </button>
-          )}
         </div>
 
         {/* Actions: dark mode + logout */}
