@@ -69,18 +69,16 @@ function App() {
         <Toaster
           position="top-center"
           theme={isDark ? "dark" : "light"}
+          richColors
+          closeButton
+          swipeDirections={["top", "left", "right"]}
           toastOptions={{
             style: {
               fontFamily: "var(--font-Jost)",
-              background: "var(--color-surface)",
-              color: "var(--color-foreground)",
-              border: "1px solid var(--color-border)",
               borderRadius: "12px",
               fontSize: "14px",
             },
           }}
-          richColors
-          closeButton
         />
       </BrowserRouter>
     </div>
