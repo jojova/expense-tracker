@@ -27,9 +27,11 @@ const TransactionCard = (props: Transaction & { highlight?: boolean }) => {
 
   useEffect(() => {
     if (!props.highlight) return;
-    rowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    const t = setTimeout(() => setPulsing(false), 2000);
-    return () => clearTimeout(t);
+    const t1 = setTimeout(() => {
+      rowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 300);
+    const t2 = setTimeout(() => setPulsing(false), 2300);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [props.highlight]);
 
   const [confirmOpen, setConfirmOpen] = useState(false);

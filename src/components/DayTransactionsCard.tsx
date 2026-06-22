@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import TransactionCard from "./TransactionCard";
 import { Transaction } from "../types/transaction";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
@@ -25,20 +25,6 @@ const DayTransactionsCard = ({
   highlightDate,
 }: DayTransactionsCardProps) => {
   const [isExpanded, setIsExpanded] = useState<boolean>(true);
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  // Scroll this day card into view when it's the target date (add case: no specific ID)
-  useEffect(() => {
-    if (!highlightDate) return;
-    const el = cardRef.current;
-    if (!el) return;
-    const container = document.getElementById("home-scroll");
-    if (!container) return;
-    setTimeout(() => {
-      const cardTop = el.offsetTop;
-      container.scrollTo({ top: cardTop - 12, behavior: "smooth" });
-    }, 150);
-  }, [highlightDate]);
 
   const sortedTransactions = [...transactions].sort((a, b) => {
     const timeA = new Date(`1970-01-01T${a.time ?? "00:00:00"}`).getTime();
@@ -58,7 +44,7 @@ const DayTransactionsCard = ({
     n % 1 === 0 ? n.toLocaleString("en-IN") : n.toFixed(2);
 
   return (
-    <div ref={cardRef} className="mx-4">
+    <div className="mx-4">
       {/* Date header */}
       <button
         className="flex w-full cursor-pointer items-center justify-between py-2"
