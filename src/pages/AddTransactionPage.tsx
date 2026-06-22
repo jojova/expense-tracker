@@ -89,7 +89,7 @@ const AddTransactionPage = () => {
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       toast.success("Transaction added!");
       if (!keepAdding) {
-        navigate("/", { state: { highlightDate: vars.date } });
+        navigate("/", { state: { highlightDate: vars.date, highlightKey: `${vars.date}|${vars.time}|${vars.amount}` } });
       } else {
         // Preserve date and time; reset everything else
         setFormData((prev) => ({

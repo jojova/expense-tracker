@@ -7,6 +7,7 @@ interface DayTransactionsCardProps {
   date: string;
   transactions: Transaction[];
   highlightId?: string;
+  highlightKey?: string;
   highlightDate?: string;
 }
 
@@ -22,6 +23,7 @@ const DayTransactionsCard = ({
   date,
   transactions,
   highlightId,
+  highlightKey,
   highlightDate,
 }: DayTransactionsCardProps) => {
   const [isExpanded, setIsExpanded] = useState<boolean>(true);
@@ -77,11 +79,12 @@ const DayTransactionsCard = ({
       {isExpanded && (
         <div className="mb-4 overflow-hidden rounded-xl border border-border bg-surface">
           {sortedTransactions.map((transaction, index) => {
+            const txKey = `${transaction.date}|${transaction.time}|${transaction.amount}`;
             const isHighlighted = highlightDate
-              ? (highlightId ? transaction.ID === highlightId : index === 0)
+              ? (highlightId ? transaction.ID === highlightId : !!highlightKey && txKey === highlightKey)
               : false;
             return (
-              <div key={transaction.ID || index}>
+              <div key={transaction.ID || txKey}>
                 <TransactionCard {...transaction} highlight={isHighlighted} />
                 {index < sortedTransactions.length - 1 && (
                   <div className="mx-4 border-b border-border" />

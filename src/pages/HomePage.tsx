@@ -26,11 +26,12 @@ const HomePage = () => {
   const { idToken } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const { highlightId, highlightDate } = (location.state ?? {}) as { highlightId?: string; highlightDate?: string };
+  const { highlightId, highlightDate, highlightKey } = (location.state ?? {}) as { highlightId?: string; highlightDate?: string; highlightKey?: string };
 
   // Snapshot highlight values at mount so refetch re-renders don't re-trigger
   const [activeHighlightId] = useState(highlightId);
   const [activeHighlightDate] = useState(highlightDate);
+  const [activeHighlightKey] = useState(highlightKey);
 
   useEffect(() => {
     if (!activeHighlightDate) return;
@@ -116,6 +117,7 @@ const HomePage = () => {
               date={date}
               transactions={txns}
               highlightId={activeHighlightDate === date ? activeHighlightId : undefined}
+              highlightKey={activeHighlightDate === date ? activeHighlightKey : undefined}
               highlightDate={activeHighlightDate === date ? activeHighlightDate : undefined}
             />
           ))
