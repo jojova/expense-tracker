@@ -97,7 +97,7 @@ const EditTransactionPage = () => {
       setTransactionProps(formData);
       setIsFormDataUnchanged(true);
       toast.success("Transaction updated!");
-      navigate("/");
+      navigate("/", { state: { highlightId: formData.ID, highlightDate: formData.date } });
     },
     onError: (error: Error) => {
       toast.error("Failed to update transaction", { description: error.message });

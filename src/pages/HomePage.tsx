@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Transaction } from "../types/transaction";
 import DayTransactionsCard from "../components/DayTransactionsCard";
 import FilterBar, { FilterState, defaultFilters } from "../components/FilterBar";
@@ -7,6 +7,7 @@ import { latestMonthAndYearAtom } from "../atoms/latestMonthAndYearAtom";
 import { useQuery } from "@tanstack/react-query";
 import { getAllTransactions } from "../service/transactionServices";
 import { useAuth } from "../context/AuthContext";
+import { useLocation } from "react-router-dom";
 
 const matchesSearch = (t: Transaction, query: string): boolean => {
   const q = query.toLowerCase().trim();
@@ -20,9 +21,20 @@ const matchesSearch = (t: Transaction, query: string): boolean => {
 };
 
 const HomePage = () => {
-  const [latestMonthAndYear] = useAtom(latestMonthAndYearAtom);
+  const [latestMonthAndYear, setLatestMonthAndYear] = useAtom(latestMonthAndYearAtom);
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
   const { idToken } = useAuth();
+  const location = useLocation();
+  const { highlightId, highlightDate } = (location.state ?? {}) as { highlightId?: string; highlightDate?: string };
+
+  // Switch to the month of the added/edited transaction
+  const handledRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!highlightDate || handledRef.current === highlightDate) return;
+    handledRef.current = highlightDate;
+    const ym = highlightDate.slice(0, 7);
+    setLatestMonthAndYear(ym);
+  }, [highlightDate, setLatestMonthAndYear]);
 
   const { data: transactions = [], isLoading } = useQuery<Transaction[]>({
     queryKey: ["transactions"],
@@ -96,7 +108,13 @@ const HomePage = () => {
           </div>
         ) : (
           sortedDates.map(([date, txns]) => (
-            <DayTransactionsCard key={date} date={date} transactions={txns} />
+            <DayTransactionsCard
+              key={date}
+              date={date}
+              transactions={txns}
+              highlightId={highlightDate === date ? highlightId : undefined}
+              highlightDate={highlightDate === date ? highlightDate : undefined}
+            />
           ))
         )}
       </div>

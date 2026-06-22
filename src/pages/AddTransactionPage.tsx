@@ -85,11 +85,11 @@ const AddTransactionPage = () => {
     mutationFn: async (transactionData: Transaction) => {
       await addTransaction(idToken, transactionData);
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       toast.success("Transaction added!");
       if (!keepAdding) {
-        navigate("/");
+        navigate("/", { state: { highlightDate: vars.date } });
       } else {
         // Preserve date and time; reset everything else
         setFormData((prev) => ({

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { FaPen, FaTrashAlt } from "react-icons/fa";
 import { Transaction } from "../types/transaction";
 import { deleteTransaction } from "../service/transactionServices";
@@ -18,9 +18,19 @@ const getImage = (name: string): string => {
   return (imageModules[key] as string) ?? "";
 };
 
-const TransactionCard = (props: Transaction) => {
+const TransactionCard = (props: Transaction & { highlight?: boolean }) => {
   const typeImage = getImage(props.category);
   const modeImage = getImage(props.mode);
+
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [pulsing, setPulsing] = useState(!!props.highlight);
+
+  useEffect(() => {
+    if (!props.highlight) return;
+    rowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const t = setTimeout(() => setPulsing(false), 2000);
+    return () => clearTimeout(t);
+  }, [props.highlight]);
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const queryClient = useQueryClient();
@@ -65,8 +75,9 @@ const TransactionCard = (props: Transaction) => {
       onCancel={() => setConfirmOpen(false)}
     />
     <div
+      ref={rowRef}
       onClick={(e) => e.stopPropagation()}
-      className="flex items-center gap-3 px-4 py-3"
+      className={`flex items-center gap-3 px-4 py-3 transition-colors duration-300 ${pulsing ? "animate-highlight" : ""}`}
     >
       {/* Category icon */}
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted">

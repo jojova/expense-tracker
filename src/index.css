@@ -41,3 +41,14 @@ body {
   background-color: var(--color-background);
   color: var(--color-foreground);
 }
+
+@keyframes highlight-pulse {
+  0%   { background-color: transparent; }
+  20%  { background-color: color-mix(in srgb, var(--color-accent) 15%, transparent); }
+  60%  { background-color: color-mix(in srgb, var(--color-accent) 15%, transparent); }
+  100% { background-color: transparent; }
+}
+
+.animate-highlight {
+  animation: highlight-pulse 2s ease-in-out forwards;
+}
