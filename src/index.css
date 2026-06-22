@@ -4,18 +4,18 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-background: #fafafa;
-  --color-surface: #ffffff;
-  --color-border: #e4e4e7;
-  --color-foreground: #18181b;
-  --color-muted: #f4f4f5;
-  --color-muted-fg: #71717a;
+  --color-background: #f0ede8;
+  --color-surface: #f7f4f0;
+  --color-border: #ddd8d0;
+  --color-foreground: #1c1917;
+  --color-muted: #e8e4de;
+  --color-muted-fg: #78716c;
   --color-accent: #6366f1;
   --color-accent-muted: #eef2ff;
   --color-income: #16a34a;
-  --color-income-muted: #f0fdf4;
+  --color-income-muted: #dcfce7;
   --color-expense: #dc2626;
-  --color-expense-muted: #fef2f2;
+  --color-expense-muted: #fee2e2;
 
   --font-Jost: "Jost", sans-serif;
 }
