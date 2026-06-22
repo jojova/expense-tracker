@@ -44,7 +44,7 @@ const MonthYearPicker = ({ value, onChange, children }: MonthYearPickerProps) =>
             viewYear={selectedYear}
             viewMonth={selectedMonth}
             onSelect={handleSelect}
-            initialPhase="year"
+            initialPhase="month"
           />
           {!isCurrentMonth && (
             <button

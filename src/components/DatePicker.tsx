@@ -61,7 +61,7 @@ const DatePicker = ({ value, onChange, className = "" }: DatePickerProps) => {
               viewYear={viewDate.getFullYear()}
               viewMonth={viewDate.getMonth()}
               onSelect={handleYearMonthSelect}
-              initialPhase="year"
+              initialPhase="month"
             />
           ) : (
             <DayPicker
