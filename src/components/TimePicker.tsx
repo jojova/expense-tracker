@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { FaClock } from "react-icons/fa";
+import { useState } from "react";
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
 const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"));
@@ -17,7 +18,6 @@ const WheelColumn = ({ items, selectedIndex, onSelect }: WheelColumnProps) => {
   const scrolling = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // Scroll to selected on open / external change
   useEffect(() => {
     if (!scrolling.current) {
       ref.current?.scrollTo({ top: selectedIndex * ITEM_H, behavior: "smooth" });
@@ -33,7 +33,6 @@ const WheelColumn = ({ items, selectedIndex, onSelect }: WheelColumnProps) => {
       const idx = Math.round(top / ITEM_H);
       const clamped = Math.max(0, Math.min(items.length - 1, idx));
       onSelect(clamped);
-      // Snap to nearest
       ref.current?.scrollTo({ top: clamped * ITEM_H, behavior: "smooth" });
     }, 120);
   };
@@ -45,13 +44,9 @@ const WheelColumn = ({ items, selectedIndex, onSelect }: WheelColumnProps) => {
 
   return (
     <div className="relative flex flex-col items-center">
-      {/* Fade top */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-18 bg-linear-to-b from-surface to-transparent" />
-      {/* Highlight band */}
       <div className="pointer-events-none absolute inset-x-0 z-0 rounded-lg bg-muted" style={{ top: 72, height: ITEM_H }} />
-      {/* Fade bottom */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-18 bg-linear-to-t from-surface to-transparent" />
-
       <div
         ref={ref}
         onScroll={handleScroll}
@@ -60,15 +55,11 @@ const WheelColumn = ({ items, selectedIndex, onSelect }: WheelColumnProps) => {
       >
         <div style={{ height: ITEM_H * 2 }} />
         {items.map((item, i) => (
-          <div
-            key={item}
-            onClick={() => clickItem(i)}
-            className={`flex h-9 w-12 cursor-pointer items-center justify-center text-sm transition-all select-none ${
+          <div key={item} onClick={() => clickItem(i)}
+            className={`flex h-9 w-14 cursor-pointer items-center justify-center text-sm transition-all select-none ${
               i === selectedIndex ? "font-bold text-foreground" : "text-muted-fg hover:text-foreground"
             }`}
-          >
-            {item}
-          </div>
+          >{item}</div>
         ))}
         <div style={{ height: ITEM_H * 2 }} />
       </div>
@@ -77,15 +68,13 @@ const WheelColumn = ({ items, selectedIndex, onSelect }: WheelColumnProps) => {
 };
 
 interface TimePickerProps {
-  value: string; // "HH:MM" or "HH:MM:SS"
+  value: string;
   onChange: (value: string) => void;
   className?: string;
 }
 
 const TimePicker = ({ value, onChange, className = "" }: TimePickerProps) => {
   const [open, setOpen] = useState(false);
-  const [textInput, setTextInput] = useState("");
-  const [editingText, setEditingText] = useState(false);
 
   const parts = (value || "00:00").split(":");
   const hh = (parts[0] ?? "00").padStart(2, "0");
@@ -96,67 +85,63 @@ const TimePicker = ({ value, onChange, className = "" }: TimePickerProps) => {
   const setHour = (i: number) => onChange(`${String(i).padStart(2, "0")}:${mm}`);
   const setMin = (i: number) => onChange(`${hh}:${String(i).padStart(2, "0")}`);
 
-  const commitText = () => {
-    const match = textInput.trim().match(/^(\d{1,2}):(\d{2})$/);
-    if (match) {
-      const h = Math.min(23, parseInt(match[1], 10));
-      const m = Math.min(59, parseInt(match[2], 10));
-      onChange(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
-    }
-    setEditingText(false);
-    setTextInput("");
+  const handleHourInput = (raw: string) => {
+    const n = parseInt(raw, 10);
+    if (raw === "" || isNaN(n)) return;
+    setHour(Math.min(23, Math.max(0, n)));
+  };
+
+  const handleMinInput = (raw: string) => {
+    const n = parseInt(raw, 10);
+    if (raw === "" || isNaN(n)) return;
+    setMin(Math.min(59, Math.max(0, n)));
   };
 
   return (
-    <Popover.Root open={open} onOpenChange={(o) => { setOpen(o); if (!o) { setEditingText(false); setTextInput(""); } }}>
+    <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
-        <button
-          className={`flex w-full cursor-pointer items-center justify-between rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors hover:border-accent/60 focus:border-accent focus:outline-none ${className}`}
-        >
+        <button className={`flex w-full cursor-pointer items-center justify-between rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-foreground transition-colors hover:border-accent/60 focus:border-accent focus:outline-none ${className}`}>
           <span>{hh}:{mm}</span>
           <FaClock className="h-3.5 w-3.5 shrink-0 text-muted-fg" />
         </button>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
-          side="bottom"
-          align="start"
-          sideOffset={6}
-          className="z-50 rounded-2xl border border-border bg-surface p-3 shadow-xl outline-none"
+          side="bottom" align="start" sideOffset={6}
+          className="z-50 rounded-2xl border border-border bg-surface p-4 shadow-xl outline-none"
           style={{ fontFamily: "var(--font-Jost)" }}
         >
-          {/* Typeable input */}
-          <div className="mb-3">
-            {editingText ? (
+          {/* Inline number inputs — always visible, sit above wheels */}
+          <div className="mb-3 flex items-center justify-center gap-2">
+            <div className="flex flex-col items-center gap-1">
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-fg/60">Hour</span>
               <input
-                autoFocus
-                type="text"
-                value={textInput}
-                onChange={(e) => setTextInput(e.target.value)}
-                onBlur={commitText}
-                onKeyDown={(e) => { if (e.key === "Enter") commitText(); if (e.key === "Escape") { setEditingText(false); setTextInput(""); } }}
-                placeholder="HH:MM"
-                className="w-full rounded-lg border border-accent bg-muted px-3 py-1.5 text-center text-sm font-mono text-foreground focus:outline-none"
+                type="number"
+                min={0} max={23}
+                value={hourIdx}
+                onChange={(e) => handleHourInput(e.target.value)}
+                onFocus={(e) => e.target.select()}
+                className="w-14 rounded-xl border border-border bg-muted px-2 py-1.5 text-center text-sm font-bold text-foreground focus:border-accent focus:outline-none"
               />
-            ) : (
-              <button
-                onClick={() => { setEditingText(true); setTextInput(`${hh}:${mm}`); }}
-                className="w-full cursor-pointer rounded-lg border border-border bg-muted px-3 py-1.5 text-center text-sm font-mono text-foreground transition-colors hover:border-accent/60"
-              >
-                {hh}:{mm}
-              </button>
-            )}
+            </div>
+            <span className="mt-5 text-xl font-bold text-muted-fg select-none">:</span>
+            <div className="flex flex-col items-center gap-1">
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-fg/60">Min</span>
+              <input
+                type="number"
+                min={0} max={59}
+                value={minIdx}
+                onChange={(e) => handleMinInput(e.target.value)}
+                onFocus={(e) => e.target.select()}
+                className="w-14 rounded-xl border border-border bg-muted px-2 py-1.5 text-center text-sm font-bold text-foreground focus:border-accent focus:outline-none"
+              />
+            </div>
           </div>
 
-          {/* Column labels */}
-          <div className="mb-1 flex items-center justify-center gap-1 px-1">
-            <span className="w-12 text-center text-[10px] font-semibold uppercase tracking-wider text-muted-fg/60">HR</span>
-            <span className="w-4" />
-            <span className="w-12 text-center text-[10px] font-semibold uppercase tracking-wider text-muted-fg/60">MIN</span>
-          </div>
+          <div className="h-px bg-border mb-3" />
 
-          {/* Wheels */}
-          <div className="flex items-center justify-center gap-1">
+          {/* Scroll wheels */}
+          <div className="flex items-center justify-center gap-2">
             <WheelColumn items={HOURS} selectedIndex={hourIdx} onSelect={setHour} />
             <span className="select-none text-lg font-bold text-muted-fg">:</span>
             <WheelColumn items={MINUTES} selectedIndex={minIdx} onSelect={setMin} />
