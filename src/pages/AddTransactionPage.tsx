@@ -8,6 +8,8 @@ import { useAuth } from "../context/AuthContext";
 import { FaUndoAlt, FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { IoClose } from "react-icons/io5";
 import { useNavigate } from "react-router-dom";
+import DatePicker from "../components/DatePicker";
+import TimePicker from "../components/TimePicker";
 
 const now = new Date();
 const options = { timeZone: "Asia/Kolkata" };
@@ -259,29 +261,17 @@ const AddTransactionPage = () => {
                 {/* Date + Time */}
                 <div className="flex gap-3">
                   <div className="flex-1">
-                    <label htmlFor="date" className={labelClass}>
-                      Date
-                    </label>
-                    <input
-                      type="date"
-                      id="date"
-                      name="date"
+                    <label className={labelClass}>Date</label>
+                    <DatePicker
                       value={formData.date}
-                      onChange={handleChange}
-                      className={inputClass}
+                      onChange={(v) => setFormData((p) => ({ ...p, date: v }))}
                     />
                   </div>
                   <div className="flex-1">
-                    <label htmlFor="time" className={labelClass}>
-                      Time
-                    </label>
-                    <input
-                      type="time"
-                      id="time"
-                      name="time"
+                    <label className={labelClass}>Time</label>
+                    <TimePicker
                       value={formData.time}
-                      onChange={handleChange}
-                      className={inputClass}
+                      onChange={(v) => setFormData((p) => ({ ...p, time: v }))}
                     />
                   </div>
                 </div>

@@ -8,6 +8,8 @@ import { useAuth } from "../context/AuthContext";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FaUndoAlt, FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { IoClose } from "react-icons/io5";
+import DatePicker from "../components/DatePicker";
+import TimePicker from "../components/TimePicker";
 
 const expenseCategories = [
   "Food",
@@ -243,29 +245,29 @@ const EditTransactionPage = () => {
                 {/* Date + Time */}
                 <div className="flex gap-3">
                   <div className="flex-1">
-                    <label htmlFor="date" className={labelClass}>
-                      Date
-                    </label>
-                    <input
-                      type="date"
-                      id="date"
-                      name="date"
+                    <label className={labelClass}>Date</label>
+                    <DatePicker
                       value={formData.date}
-                      onChange={handleChange}
-                      className={inputClass}
+                      onChange={(v) => {
+                        setFormData((p) => {
+                          const updated = { ...p, date: v };
+                          setIsFormDataUnchanged(isFormUnchanged(updated));
+                          return updated;
+                        });
+                      }}
                     />
                   </div>
                   <div className="flex-1">
-                    <label htmlFor="time" className={labelClass}>
-                      Time
-                    </label>
-                    <input
-                      type="time"
-                      id="time"
-                      name="time"
+                    <label className={labelClass}>Time</label>
+                    <TimePicker
                       value={formData.time}
-                      onChange={handleChange}
-                      className={inputClass}
+                      onChange={(v) => {
+                        setFormData((p) => {
+                          const updated = { ...p, time: v };
+                          setIsFormDataUnchanged(isFormUnchanged(updated));
+                          return updated;
+                        });
+                      }}
                     />
                   </div>
                 </div>

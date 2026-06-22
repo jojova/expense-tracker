@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { FaChevronLeft, FaChevronRight, FaSignOutAlt } from "react-icons/fa";
 import { MdDarkMode, MdLightMode } from "react-icons/md";
 import cashLogo from "../assets/cash.png";
@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getAllTransactions } from "../service/transactionServices";
 import { useAuth } from "../context/AuthContext";
 import { Transaction } from "../types/transaction";
+import MonthYearPicker from "./MonthYearPicker";
 
 interface UpperNavbarProps {
   isDark: boolean;
@@ -19,7 +20,6 @@ interface UpperNavbarProps {
 const UpperNavbar = ({ isDark, onToggleDark }: UpperNavbarProps) => {
   const navigate = useNavigate();
   const { idToken } = useAuth();
-  const monthInputRef = useRef<HTMLInputElement>(null);
 
   const { data: transactions = [] } = useQuery<Transaction[]>({
     queryKey: ["transactions"],
@@ -45,16 +45,9 @@ const UpperNavbar = ({ isDark, onToggleDark }: UpperNavbarProps) => {
     .filter((t) => t.type === "Expense")
     .reduce((sum, t) => sum + Number(t.amount), 0);
 
-  const handleMonthChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!event.target.value) {
-      const now = new Date();
-      const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-      setSelectedMonthAndYear(currentMonth);
-      setLatestMonthAndYear(currentMonth);
-      return;
-    }
-    setSelectedMonthAndYear(event.target.value);
-    setLatestMonthAndYear(event.target.value);
+  const handleMonthChange = (value: string) => {
+    setSelectedMonthAndYear(value);
+    setLatestMonthAndYear(value);
   };
 
   const decrementMonthAndYear = () => {
@@ -125,21 +118,11 @@ const UpperNavbar = ({ isDark, onToggleDark }: UpperNavbarProps) => {
             <FaChevronLeft className="text-xs" />
           </button>
 
-          <div
-            className="relative cursor-pointer"
-            onClick={() => monthInputRef.current?.showPicker()}
-          >
-            <input
-              ref={monthInputRef}
-              type="month"
-              value={latestMonthAndYear}
-              onChange={handleMonthChange}
-              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-            />
-            <span className="block min-w-36 px-2 text-center text-sm font-semibold text-foreground">
+          <MonthYearPicker value={latestMonthAndYear} onChange={handleMonthChange}>
+            <button className="cursor-pointer px-2 text-sm font-semibold text-foreground hover:text-accent transition-colors min-w-36 text-center">
               {formattedMonth}
-            </span>
-          </div>
+            </button>
+          </MonthYearPicker>
 
           <button
             onClick={(e) => {
