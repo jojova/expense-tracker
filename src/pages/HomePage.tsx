@@ -77,7 +77,7 @@ const HomePage = () => {
     <div className="flex h-full flex-col overflow-hidden bg-background">
       <FilterBar filters={filters} onChange={setFilters} />
 
-      <div className="no-scrollbar flex-1 overflow-y-auto pb-4 pt-2">
+      <div id="home-scroll" className="no-scrollbar flex-1 overflow-y-auto pb-4 pt-2">
         {sortedDates.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">

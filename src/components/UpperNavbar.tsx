@@ -96,7 +96,12 @@ const UpperNavbar = ({ isDark, onToggleDark }: UpperNavbarProps) => {
       <div className="flex items-center justify-between">
         {/* Logo */}
         <button
-          onClick={() => navigate("/")}
+          onClick={() => {
+              navigate("/");
+              setTimeout(() => {
+                document.getElementById("home-scroll")?.scrollTo({ top: 0, behavior: "smooth" });
+              }, 0);
+            }}
           className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition-opacity hover:opacity-70"
         >
           <img
