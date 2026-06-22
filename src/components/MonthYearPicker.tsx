@@ -49,7 +49,7 @@ const MonthYearPicker = ({ value, onChange, children }: MonthYearPickerProps) =>
           {!isCurrentMonth && (
             <button
               onClick={resetToToday}
-              className="mt-2 w-full cursor-pointer rounded-lg py-1 text-center text-[11px] text-muted-fg transition-colors hover:bg-muted hover:text-foreground"
+              className="mt-2 w-full cursor-pointer rounded-lg border border-border py-1.5 text-center text-[11px] font-semibold text-muted-fg transition-colors hover:border-accent/40 hover:bg-muted hover:text-foreground"
             >
               Reset to current month
             </button>
