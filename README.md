@@ -1,11 +1,35 @@
 # Expense Tracker
 
-Full-stack monorepo for tracking personal income and expenses, with Google sign-in via Firebase Authentication, transaction CRUD, and category/trend analysis.
+Full-stack personal finance app for tracking income and expenses, built as a React + TypeScript SPA backed by a serverless NestJS API, AWS DynamoDB, and Firebase Authentication.
 
 ## Tech Stack
 
 - **Frontend (`frontend/`)**: React 19, TypeScript, Vite, Tailwind CSS v4, DaisyUI, React Router, TanStack Query, Jotai, Recharts, Firebase Auth
-- **Backend (`backend/`)**: NestJS 11, TypeScript, AWS SDK (DynamoDB), Firebase Admin SDK, Serverless Framework (`@vendia/serverless-express`, AWS Lambda)
+- **Backend (`backend/`)**: NestJS 11, TypeScript, AWS SDK (DynamoDB), Firebase Admin SDK, Serverless Framework (AWS Lambda)
+
+## Core Features
+
+- **Authentication**: Google sign-in via Firebase Auth; backend endpoints are protected by `FirebaseAuthGuard` verifying Firebase ID tokens.
+- **Transaction Management**: Create, edit, delete, and filter income/expense transactions by month, year, and category.
+- **Analytics**: Interactive category totals and trend visualizations built with Recharts.
+
+## Project Structure
+
+```text
+.
+├── backend/
+│   ├── src/
+│   │   ├── auth/           # Firebase Admin SDK & auth guard
+│   │   ├── models/         # Transaction model
+│   │   └── transactions/   # REST controller, service (DynamoDB), module
+│   └── serverless.yaml     # AWS Lambda deployment config
+└── frontend/
+    └── src/
+        ├── pages/          # Home, Add/Edit Transaction, Analysis
+        ├── components/     # Navbar, cards, pickers, filters, charts
+        ├── context/        # Firebase Auth context
+        └── service/        # Authenticated API client
+```
 
 ## Quick Start
 
@@ -14,75 +38,13 @@ Full-stack monorepo for tracking personal income and expenses, with Google sign-
 ```bash
 cd backend
 npm install
-npm run start:dev
+npm run start:dev   # runs on PORT (default 3000)
 ```
-
-Other scripts:
-- `npm run build` — compile with `nest build`
-- `npm run start:prod` — run `node dist/main`
-- `npm run deploy` — build and run `serverless deploy --stage prod`
-
-Required environment variables (`backend/.env`):
-- `AWS_REGION_VAR`
-- `AWS_ACCESS_KEY_ID_VAR`
-- `AWS_SECRET_ACCESS_KEY_VAR`
-- `FIREBASE_PROJECT_ID`
-- `FIREBASE_CLIENT_EMAIL`
-- `FIREBASE_PRIVATE_KEY`
-- `PORT` (optional, defaults to `3000`)
 
 ### Frontend
 
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev         # runs on http://localhost:5173
 ```
-
-The Vite dev server runs on port `5173`.
-
-Other scripts:
-- `npm run build` — run `tsc -b && vite build`
-- `npm run preview` — preview production build
-- `npm run deploy` — build and deploy to Firebase Hosting (`npx firebase-tools deploy --only hosting`)
-
-Required environment variables (`frontend/.env`):
-- `VITE_API_ENDPOINT` (transactions API base URL)
-- `VITE_FIREBASE_API_KEY`
-- `VITE_FIREBASE_AUTH_DOMAIN`
-- `VITE_FIREBASE_PROJECT_ID`
-- `VITE_FIREBASE_STORAGE_BUCKET`
-- `VITE_FIREBASE_MESSAGING_SENDER_ID`
-- `VITE_FIREBASE_APP_ID`
-
-## Project Structure
-
-```text
-.
-├── backend/
-│   ├── src/
-│   │   ├── auth/           # FirebaseAuthGuard, FirebaseAdminService
-│   │   ├── models/         # Transaction model
-│   │   ├── transactions/   # TransactionsController, TransactionsService, TransactionsModule
-│   │   ├── aws.config.ts
-│   │   ├── main.ts
-│   │   └── serverless.ts
-│   └── test/
-├── frontend/
-│   ├── public/
-│   └── src/
-│       ├── assets/
-│       ├── atoms/          # Jotai state (latestMonthAndYearAtom)
-│       ├── components/     # UI components and layout
-│       ├── context/        # AuthContext
-│       ├── pages/          # HomePage, AddTransactionPage, EditTransactionPage, AnalysisPage, LoadingPage
-│       ├── service/        # transactionServices API client
-│       ├── types/          # TypeScript declarations
-│       ├── App.tsx
-│       └── main.tsx
-└── README.md
-```
-
-## Notes
-
-- `TransactionsService` queries a hardcoded DynamoDB table named `expense-tracker-multimodel-table`.
