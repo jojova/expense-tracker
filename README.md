@@ -13,6 +13,16 @@ Full-stack personal finance app for tracking income and expenses, built as a Rea
 - **Transaction Management**: Create, edit, delete, and filter income/expense transactions by month, year, and category.
 - **Analytics**: Interactive category totals and trend visualizations built with Recharts.
 
+## Screenshots
+
+| Home | Add Transaction |
+| --- | --- |
+| ![Home](docs/home.png) | ![Add Transaction](docs/add-transaction.png) |
+
+| Spending Breakdown | Daily Trend |
+| --- | --- |
+| ![Spending Breakdown](docs/spending-breakdown.png) | ![Daily Trend](docs/daily-trend.png) |
+
 ## Project Structure
 
 ```text
