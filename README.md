@@ -59,12 +59,30 @@ Required environment variables (`frontend/.env`):
 
 ```text
 .
-├── backend/    # NestJS API & Serverless Lambda handler (main.ts, serverless.ts, transactions.*.ts, firebase-*.ts, aws.config.ts)
-├── frontend/   # React + Vite SPA (main.tsx, App.tsx, *Page.tsx, transactionServices.ts, firebase.utils.ts)
+├── backend/
+│   ├── src/
+│   │   ├── auth/           # FirebaseAuthGuard, FirebaseAdminService
+│   │   ├── models/         # Transaction model
+│   │   ├── transactions/   # TransactionsController, TransactionsService, TransactionsModule
+│   │   ├── aws.config.ts
+│   │   ├── main.ts
+│   │   └── serverless.ts
+│   └── test/
+├── frontend/
+│   ├── public/
+│   └── src/
+│       ├── assets/
+│       ├── atoms/          # Jotai state (latestMonthAndYearAtom)
+│       ├── components/     # UI components and layout
+│       ├── context/        # AuthContext
+│       ├── pages/          # HomePage, AddTransactionPage, EditTransactionPage, AnalysisPage, LoadingPage
+│       ├── service/        # transactionServices API client
+│       ├── types/          # TypeScript declarations
+│       ├── App.tsx
+│       └── main.tsx
 └── README.md
 ```
 
 ## Notes
 
-- Files inside `backend/` and `frontend/` are currently flattened at each package root, while `backend/nest-cli.json` (`sourceRoot: "src"`), `backend/package.json` scripts, and several import paths (e.g., `../models/transaction.model`, `src/auth/firebase-auth.guard`, `./pages/AddTransactionPage`, `../types/transaction`) still reference the original nested directory layout.
 - `TransactionsService` queries a hardcoded DynamoDB table named `expense-tracker-multimodel-table`.
